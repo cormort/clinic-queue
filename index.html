@@ -973,8 +973,18 @@ details.settings[open] summary {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 40;
+  z-index: 0;
   overflow: hidden;
+}
+
+/* 內容一律疊在小夥伴前面，文字不會被擋住 */
+.topbar > *, #display footer > *, #board, #control main {
+  position: relative;
+  z-index: 1;
+}
+
+.topbar h1, .badge-role, .clock-box, #dnotice {
+  text-shadow: 0 0 4px var(--header-bg), 0 0 4px var(--header-bg), 0 0 8px var(--header-bg);
 }
 
 .edge-pet {
@@ -1274,7 +1284,7 @@ details.settings[open] summary {
     voiceRate: 0.9,
     theme: 'auto',      // 'auto' | 'light' | 'dark'
     petMode: 'duo',     // 'duo' | 'trio' | 'cat' | 'pill' | 'off'
-    petScope: 'all',    // 'all' | 'display'
+    petScope: 'display', // 'all' | 'display'
     call: null,         // { id, t }
     undo: [],
     rooms: [
@@ -1326,7 +1336,7 @@ details.settings[open] summary {
 
     const theme = THEMES.includes(raw.theme) ? raw.theme : 'auto';
     const petMode = PET_MODES.includes(raw.petMode) ? raw.petMode : 'duo';
-    const petScope = PET_SCOPES.includes(raw.petScope) ? raw.petScope : 'all';
+    const petScope = PET_SCOPES.includes(raw.petScope) ? raw.petScope : 'display';
     const voiceRepeat = raw.voiceRepeat === 1 ? 1 : 2;
     const voiceRate = [0.8, 0.9, 1.05].includes(Number(raw.voiceRate)) ? Number(raw.voiceRate) : 0.9;
 
@@ -1460,24 +1470,44 @@ details.settings[open] summary {
     } catch {}
   }
 
-  function speakQueue(roomName, num, isLateCall = false) {
-    if (S.soundMode === 'mute') return;
+  // 不同診間依序播完；同一診間重叫或改叫時，新的取代舊的
+  let speechQueue = [];
+  let speaking = null;
+
+  function stopSpeech(key) {
+    speechQueue = key === undefined ? [] : speechQueue.filter(x => x.key !== key);
+    if (speaking && (key === undefined || speaking.key === key)) finishSpeech(speaking);
+  }
+
+  function finishSpeech(item) {
+    if (speaking !== item) return;
     clearTimeout(speechTimer);
+    speaking = null;
     window.speechSynthesis?.cancel();
+    playNextSpeech();
+  }
 
-    playChime();
-    if (S.soundMode !== 'voice') return;
-
-    if (!window.speechSynthesis) {
+  function speakQueue(key, roomName, num, isLateCall = false) {
+    if (S.soundMode === 'mute') return;
+    if (S.soundMode === 'voice' && !window.speechSynthesis) {
       showMsg('此瀏覽器不支援語音合成，僅播放提示音。');
+    }
+    if (S.soundMode !== 'voice' || !window.speechSynthesis) {
+      playChime();
       return;
     }
-
-    const safeRoom = roomName.trim() || '診間';
     const prefix = isLateCall ? '過號來賓' : '來賓';
-    const phrase = `${prefix} ${num} 號，請到${safeRoom}。`;
-    const repeat = S.voiceRepeat === 1 ? 1 : 2;
-    const rate = S.voiceRate || 0.9;
+    const item = { key, phrase: `${prefix} ${num} 號，請到${roomName.trim() || '診間'}。` };
+    speechQueue = speechQueue.filter(x => x.key !== key);
+    speechQueue.push(item);
+    if (speaking?.key === key) finishSpeech(speaking);
+    else playNextSpeech();
+  }
+
+  function playNextSpeech() {
+    if (speaking || !speechQueue.length) return;
+    const item = speaking = speechQueue.shift();
+    playChime();
 
     speechTimer = setTimeout(() => {
       refreshVoices();
@@ -1490,13 +1520,19 @@ details.settings[open] summary {
         showMsg('這台裝置未安裝中文語音包，請在系統設定新增「中文（台灣）」語音。');
       }
 
-      for (let i = 0; i < repeat; i++) {
-        const u = new SpeechSynthesisUtterance(phrase);
+      // 保留 utterance 參照，避免被回收後收不到 onend
+      item.utterances = Array.from({ length: S.voiceRepeat === 1 ? 1 : 2 }, () => {
+        const u = new SpeechSynthesisUtterance(item.phrase);
         if (voice) u.voice = voice;
         u.lang = 'zh-TW';
-        u.rate = rate;
-        speechSynthesis.speak(u);
-      }
+        u.rate = S.voiceRate || 0.9;
+        return u;
+      });
+      const last = item.utterances.at(-1);
+      last.onend = last.onerror = () => finishSpeech(item);
+      item.utterances.forEach(u => speechSynthesis.speak(u));
+      // 部分瀏覽器偶爾不觸發 onend，逾時就換下一則，避免整個佇列卡住
+      speechTimer = setTimeout(() => finishSpeech(item), 25000);
     }, 650);
   }
 
@@ -1525,6 +1561,7 @@ details.settings[open] summary {
       pushUndo(r);
       r.paused = !r.paused;
       if (S.call?.id === r.id && r.paused) S.call = null;
+      if (r.paused) stopSpeech(r.id);
       save();
       return;
     }
@@ -1545,6 +1582,7 @@ details.settings[open] summary {
       r.late = [];
       r.isLateCall = false;
       if (S.call?.id === r.id) S.call = null;
+      stopSpeech(r.id);
       save();
       showMsg(`已將「${r.name || '診間'}」號碼歸零。`, true, 2800);
       return;
@@ -1555,7 +1593,7 @@ details.settings[open] summary {
       r.paused = false;
       S.call = { id: r.id, t: Date.now() };
       save();
-      speakQueue(r.name, r.now, r.isLateCall);
+      speakQueue(r.id, r.name, r.now, r.isLateCall);
       announceSR(`${r.name} 重叫 ${r.now} 號`);
       return;
     }
@@ -1607,7 +1645,7 @@ details.settings[open] summary {
 
     S.call = { id: r.id, t: Date.now() };
     save();
-    speakQueue(r.name, r.now, r.isLateCall);
+    speakQueue(r.id, r.name, r.now, r.isLateCall);
     announceSR(`${r.name} ${r.isLateCall ? '補叫過號' : '叫號'} ${r.now} 號`);
   }
 
@@ -1623,8 +1661,7 @@ details.settings[open] summary {
         target.paused = Boolean(snap.paused);
         target.isLateCall = Boolean(snap.isLateCall);
         S.call = null;
-        clearTimeout(speechTimer);
-        window.speechSynthesis?.cancel();
+        stopSpeech(target.id);
         save();
         showMsg(`已復原「${target.name || '診間'}」的上一步操作。`, true, 2500);
         return;
@@ -2169,8 +2206,7 @@ details.settings[open] summary {
     S.rooms = S.rooms.map(r => newRoom(r.id, r.name, r.doctor));
     S.undo = [];
     S.call = null;
-    clearTimeout(speechTimer);
-    window.speechSynthesis?.cancel();
+    stopSpeech();
     save();
     showMsg('所有診間號碼已全部歸零。', true, 3000);
   });
@@ -2179,10 +2215,7 @@ details.settings[open] summary {
     btn.addEventListener('click', () => {
       load();
       S.soundMode = btn.dataset.sound;
-      if (S.soundMode !== 'voice') {
-        clearTimeout(speechTimer);
-        window.speechSynthesis?.cancel();
-      }
+      if (S.soundMode !== 'voice') stopSpeech();
       save();
     });
   }
@@ -2190,7 +2223,7 @@ details.settings[open] summary {
   $('test-sound').addEventListener('click', () => {
     showMsg('');
     const first = S.rooms[0];
-    speakQueue(first?.name || '第一診間', first?.now || 1, false);
+    speakQueue('test', first?.name || '第一診間', first?.now || 1, false);
   });
 
   $('theme-ctrl').addEventListener('click', cycleTheme);
@@ -2720,6 +2753,7 @@ details.settings[open] summary {
       S.rooms = S.rooms.filter(r => r.id !== id);
       S.undo = S.undo.filter(u => u.id !== id);
       if (S.call?.id === id) S.call = null;
+      stopSpeech(id);
       save();
       renderSettings(true);
       return;
