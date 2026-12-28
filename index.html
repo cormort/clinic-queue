@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>診所叫號顯示系統</title>
+<meta name="claude:search" content="診所叫號顯示系統：櫃台控制台按鈕叫號、重叫、過號與指定號碼，候診區螢幕以大字顯示各診間目前號碼，並播放中文語音。白底配深青色，新叫號的診間以黃底閃爍。又稱看診進度、候診叫號、排隊叫號、queue number display。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071f25);--ink:light-dark(#0c2126,#eef7f8);--soft:light-dark(#4b6268,#a9c2c7);--line:light-dark(#c9d8db,#28484f);--teal:#00596b;--hot:#ffd23f;--warn:light-dark(#b3261e,#ff9a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button,input,.btn{font:inherit;min-height:44px;border-radius:8px}
+button,.btn{cursor:pointer;border:1px solid var(--line);background:transparent;color:inherit;padding:8px 14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.45;cursor:default}
+input{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
+:focus-visible{outline:3px solid #e0762b;outline-offset:2px}
+header{background:var(--teal);color:#fff;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:14px max(16px,3vw)}
+h1{margin:0;line-height:1.15;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#control h1{font-size:24px}
+#control header .btn{border-color:#ffffff80}
+#control main{max-width:1240px;margin:auto;padding:20px 16px 48px}
+#desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+#desk section{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;align-content:start}
+#desk h2{margin:0;font-size:18px;overflow-wrap:anywhere}#desk h2 small{font-weight:400;color:var(--soft);font-size:15px;margin-left:6px}
+#desk .num{font-size:88px;font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+#desk .next{background:var(--teal);border-color:var(--teal);color:#fff;font-size:20px;font-weight:700;min-height:64px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jump{display:grid;grid-template-columns:1fr auto;gap:8px}
+.late{color:var(--soft);font-size:15px}
+.late button{font-weight:700;color:var(--ink)}
+.tools{margin:16px 0}
+.check{display:inline-flex;gap:8px;align-items:center;min-height:44px}.check input{width:20px;min-height:20px;height:20px}
+#msg{color:var(--warn);margin:0}
+details{border-top:1px solid var(--line);margin-top:24px;padding-top:8px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}
+details label{display:block;margin-bottom:12px}
+.edit{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
+</style>
+<div id="control">
+  <header>
+    <h1>叫號控制台</h1>
+    <div class="row"><a class="btn" href="#display">切換到顯示畫面</a><a class="btn" href="#display" target="_blank">在新視窗開啟</a></div>
+  </header>
+  <main>
+    <div id="desk"></div>
+    <div class="row tools">
+      <button id="undo">復原上一步</button>
+      <button id="reset">全部歸零</button>
+      <label class="check"><input type="checkbox" id="voice">語音叫號</label>
+    </div>
+    <p id="msg" role="status"></p>
+    <details>
+      <summary>診所與診間設定</summary>
+      <label>診所名稱<input id="clinic" maxlength="30"></label>
+      <label>候診區公告<input id="notice" maxlength="80"></label>
+      <div id="rooms"></div>
+      <button id="add">新增診間</button>
+    </details>
+  </main>
+</div>
+
+<style>
+#display{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+#display h1{font-size:clamp(24px,3.6vw,64px)}
+#clock{font-size:clamp(20px,3vw,52px);font-weight:700;font-variant-numeric:tabular-nums}
+#display header button,#display header .btn{border-color:#ffffff80;font-size:14px}
+#board{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(180px,1fr);overflow:auto}
+#board section{container-type:size;border:1px solid var(--line);display:grid;grid-template-rows:auto 1fr auto;text-align:center;padding:2vmin}
+#board h2{margin:0;font-size:clamp(20px,min(8cqw,11cqh),72px);line-height:1.2}
+#board h2 span{font-weight:400;margin-left:.4em}
+#board .num{align-self:center;font-weight:900;line-height:1;font-size:min(48cqw,56cqh);font-variant-numeric:tabular-nums}
+#board .idle{font-size:min(11cqw,20cqh);font-weight:400;color:var(--soft)}
+#board p{margin:0;font-size:clamp(15px,min(5cqw,7cqh),40px);min-height:1.5em;overflow-wrap:anywhere}
+#board .hot{background:var(--hot);color:#0c2126}
+#board .hot .num{animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{from{opacity:1}to{opacity:.25}}
+#display footer{background:var(--teal);color:#fff;text-align:center;padding:12px 16px;font-size:clamp(16px,2.2vw,38px)}
+#display footer:empty{display:none}
+@media(max-width:600px){#board{grid-template-columns:minmax(0,1fr)}}
+@media(display-mode:fullscreen){#display .row{display:none}}
+</style>
+<div id="display" hidden>
+  <header>
+    <h1 id="dname"></h1>
+    <div class="row"><button id="full">全螢幕</button><a class="btn" href="#control">返回控制台</a></div>
+    <div id="clock"></div>
+  </header>
+  <div id="board" aria-live="polite"></div>
+  <footer id="dnotice"></footer>
+</div>
+
+<script>
+{
+const KEY = 'clinic-queue-v1', HOT_MS = 12000, MAX_ROOMS = 6;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// seq：依序叫到幾號；now：畫面顯示的號碼（補叫過號時兩者不同）
+const newRoom = (id, name, doctor = '') => ({id, name, doctor, seq: 0, now: 0, late: []});
+let S = {clinic: '範例診所', notice: '過號請向櫃台報到，將為您安排看診。', voice: true, call: null, undo: [],
+  rooms: [newRoom(1, '第一診間', '王醫師'), newRoom(2, '第二診間', '林醫師')]};
+const say = t => $('msg').textContent = t;
+
+function load() {
+  try { S = JSON.parse(localStorage.getItem(KEY)) || S; } catch {}
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch { say('瀏覽器無法儲存資料，另一個視窗不會同步。'); }
+  render();
+}
+
+/* ---------- 叫號 ---------- */
+function act(id, kind, n) {
+  load(); say('');
+  const r = S.rooms.find(r => r.id === id);
+  if (!r) return render();
+  if (kind !== 'again') S.undo = [...S.undo, {id, seq: r.seq, now: r.now, late: [...r.late]}].slice(-30);
+  if (kind === 'skip') r.late.push(r.now);
+  if (kind === 'next' || kind === 'skip') r.now = ++r.seq;
+  if (kind === 'jump') r.now = r.seq = n;
+  if (kind === 'late') r.now = n;
+  r.late = r.late.filter(x => x !== r.now);
+  S.call = {id, t: Date.now()};
+  save();
+  announce(r);
+}
+let audio;
+function announce(r) {
+  if (!S.voice) return;
+  try {
+    audio ??= new AudioContext();
+    audio.resume();
+    [[880, 0], [660, .35]].forEach(([f, at]) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+      o.frequency.value = f; o.connect(g).connect(audio.destination);
+      g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .6);
+      o.start(t); o.stop(t + .6);
+    });
+  } catch {}
+  if (!window.speechSynthesis) return say('此瀏覽器不支援語音，僅播放提示音。');
+  const text = `來賓 ${r.now} 號，請到${r.name}。`;
+  setTimeout(() => {
+    const vs = speechSynthesis.getVoices(), u = new SpeechSynthesisUtterance(text + text);
+    const v = vs.find(v => /^zh[-_]TW/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang));
+    if (vs.length && !v) say('這台裝置沒有中文語音，請在系統設定安裝。');
+    if (v) u.voice = v;
+    u.lang = 'zh-TW'; u.rate = .9;
+    speechSynthesis.speak(u);
+  }, 900);
+}
+
+/* ---------- 畫面 ---------- */
+const drawn = {};
+function put(id, html) { if (drawn[id] !== html) $(id).innerHTML = drawn[id] = html; }
+
+function render() {
+  const show = location.hash === '#display';
+  $('display').hidden = !show; $('control').hidden = show;
+  if (show) {
+    const n = S.rooms.length, d = new Date();
+    $('dname').textContent = S.clinic;
+    $('dnotice').textContent = S.notice;
+    $('clock').textContent = d.toLocaleTimeString('zh-TW', {hour: '2-digit', minute: '2-digit', hour12: false});
+    $('board').style.setProperty('--cols', n <= 3 ? n : Math.ceil(n / 2));
+    put('board', S.rooms.map(r => {
+      const hot = S.call?.id === r.id && Date.now() - S.call.t < HOT_MS;
+      return `<section class="${hot ? 'hot' : ''}"><h2>${esc(r.name)}<span>${esc(r.doctor)}</span></h2>
+        ${r.now ? `<div class="num">${r.now}</div>` : '<div class="num idle">尚未叫號</div>'}
+        <p>${r.late.length ? '過號：' + r.late.join('、') : ''}</p></section>`;
+    }).join(''));
+    return;
+  }
+  // 保留尚未送出的指定號碼
+  const typed = Object.fromEntries([...document.querySelectorAll('.jump input')].map(i => [i.id, i.value]));
+  put('desk', S.rooms.map(r => `<section data-id="${r.id}">
+    <h2>${esc(r.name)}<small>${esc(r.doctor)}</small></h2>
+    <div class="num">${r.now || '–'}</div>
+    <button class="next" data-do="next">叫下一號（${r.seq + 1}）</button>
+    <div class="two"><button data-do="again" ${r.now ? '' : 'disabled'}>重叫</button>
+    <button data-do="skip" ${r.now ? '' : 'disabled'}>過號，叫下一號</button></div>
+    <form class="jump"><input id="jump${r.id}" type="number" min="1" max="999" required inputmode="numeric" placeholder="指定號碼" aria-label="${esc(r.name)}指定號碼"><button>叫此號</button></form>
+    <div class="late row">${r.late.length ? '過號補叫' + r.late.map(n => `<button data-do="late" data-n="${n}">${n}</button>`).join('') : '目前沒有過號'}</div>
+  </section>`).join(''));
+  for (const k in typed) if ($(k)) $(k).value = typed[k];
+  $('undo').disabled = !S.undo.length;
+  $('voice').checked = S.voice;
+}
+function renderSettings() {
+  $('clinic').value = S.clinic; $('notice').value = S.notice;
+  $('rooms').innerHTML = S.rooms.map((r, i) => `<div class="edit" data-id="${r.id}">
+    <input id="name${r.id}" data-f="name" maxlength="12" value="${esc(r.name)}" aria-label="診間 ${i + 1} 名稱">
+    <input id="doc${r.id}" data-f="doctor" maxlength="12" value="${esc(r.doctor)}" placeholder="醫師" aria-label="診間 ${i + 1} 醫師">
+    <button data-del ${S.rooms.length > 1 ? '' : 'disabled'}>移除</button></div>`).join('');
+  $('add').disabled = S.rooms.length >= MAX_ROOMS;
+}
+
+/* ---------- 事件 ---------- */
+$('desk').addEventListener('click', e => {
+  const b = e.target.closest('[data-do]');
+  if (b) act(+b.closest('section').dataset.id, b.dataset.do, +b.dataset.n);
+});
+$('desk').addEventListener('submit', e => {
+  e.preventDefault();
+  const i = e.target.querySelector('input'), n = +i.value;
+  i.value = '';
+  act(+e.target.closest('section').dataset.id, 'jump', n);
+});
+$('undo').onclick = () => {
+  load();
+  const u = S.undo.pop();
+  if (u) Object.assign(S.rooms.find(r => r.id === u.id), u);
+  S.call = null; save();
+};
+// 歸零無法復原，需在 4 秒內按第二次
+let armed;
+const disarm = () => { clearTimeout(armed); armed = 0; $('reset').textContent = '全部歸零'; };
+$('reset').onclick = () => {
+  if (!armed) { $('reset').textContent = '再按一次確認歸零'; armed = setTimeout(disarm, 4000); return; }
+  disarm(); load();
+  S.rooms = S.rooms.map(r => newRoom(r.id, r.name, r.doctor));
+  S.undo = []; S.call = null; save();
+};
+$('voice').onchange = e => {
+  load(); S.voice = e.target.checked;
+  if (!S.voice) window.speechSynthesis?.cancel();
+  save();
+};
+for (const f of ['clinic', 'notice']) $(f).oninput = e => { load(); S[f] = e.target.value; save(); };
+$('rooms').addEventListener('input', e => {
+  load();
+  const r = S.rooms.find(r => r.id === +e.target.closest('.edit').dataset.id);
+  if (r) r[e.target.dataset.f] = e.target.value;
+  save();
+});
+$('rooms').addEventListener('click', e => {
+  if (!e.target.matches('[data-del]')) return;
+  load();
+  const id = +e.target.closest('.edit').dataset.id;
+  S.rooms = S.rooms.filter(r => r.id !== id);
+  S.undo = S.undo.filter(u => u.id !== id);
+  save(); renderSettings();
+});
+$('add').onclick = () => {
+  load();
+  const id = Math.max(...S.rooms.map(r => r.id)) + 1;
+  S.rooms.push(newRoom(id, `第${'一二三四五六七八九'[S.rooms.length]}診間`));
+  save(); renderSettings();
+};
+$('full').onclick = () => document.documentElement.requestFullscreen?.().catch(() => {});
+addEventListener('hashchange', render);
+addEventListener('storage', () => { load(); render(); });
+setInterval(() => { load(); render(); }, 1000); // 更新時鐘、結束閃爍，並補抓漏掉的同步
+load(); render(); renderSettings();
+}
+</script>
+</body>
+</html>
