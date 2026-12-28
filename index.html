@@ -973,36 +973,55 @@ details.settings[open] summary {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: 2;
   overflow: hidden;
 }
 
-/* 內容一律疊在小夥伴前面，文字不會被擋住 */
-.topbar > *, #display footer > *, #board, #control main {
+/* 頂部與底部公告文字永遠疊在小夥伴前方，同時側邊與跳躍不被卡片裁切 */
+.topbar > *, #display footer > * {
   position: relative;
-  z-index: 1;
+  z-index: 3;
 }
 
 .topbar h1, .badge-role, .clock-box, #dnotice {
-  text-shadow: 0 0 4px var(--header-bg), 0 0 4px var(--header-bg), 0 0 8px var(--header-bg);
+  text-shadow: 0 0 5px var(--header-bg), 0 0 10px var(--header-bg);
 }
 
 .edge-pet {
   position: absolute;
   left: 0;
   top: 0;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   will-change: transform;
   transform-origin: 50% 50%;
-  filter: drop-shadow(0 3px 5px rgba(7, 22, 27, 0.24));
+}
+
+.pet-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 68%;
+  height: 7px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(6, 28, 36, 0.36) 0%, rgba(6, 28, 36, 0) 75%);
+  transform: translateX(-50%);
+  will-change: transform, opacity;
+}
+
+.pet-jumper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
 }
 
 .pet-inner {
   width: 100%;
   height: 100%;
-  transform-origin: 50% 88%;
+  transform-origin: 50% 92%;
   will-change: transform;
+  filter: drop-shadow(0 3px 5px rgba(7, 22, 27, 0.22));
 }
 
 .pet-svg {
@@ -1012,70 +1031,133 @@ details.settings[open] summary {
   overflow: visible;
 }
 
-/* Subtle organic micro-animations */
+/* 表情切換：一般 / 開心(^ ^) / 打盹(- -) */
+.edge-pet .expr-happy,
+.edge-pet .expr-sleep { display: none; }
+.edge-pet.is-happy .expr-normal { display: none; }
+.edge-pet.is-happy .expr-happy { display: inline; }
+.edge-pet.is-sleeping .expr-normal { display: none; }
+.edge-pet.is-sleeping .expr-sleep { display: inline; }
+
+/* 身體與細節次級動畫 */
 .pet-tail {
-  transform-origin: 14px 44px;
-  animation: pet-tail-wag 1.4s ease-in-out infinite;
+  transform-origin: 24px 66px;
+  animation: pet-tail-wag 1.35s ease-in-out infinite;
+}
+
+.edge-pet.is-sleeping .pet-tail {
+  animation-duration: 3.2s;
+}
+
+.edge-pet.is-happy .pet-tail {
+  animation-duration: 0.45s;
 }
 
 @keyframes pet-tail-wag {
-  0%, 100% { transform: rotate(-10deg); }
-  50% { transform: rotate(14deg); }
+  0%, 100% { transform: rotate(-11deg); }
+  50% { transform: rotate(15deg); }
 }
 
-.edge-pet.is-walking .pet-leg-a {
-  transform-origin: 24px 52px;
-  animation: pet-step-a 0.34s ease-in-out infinite;
+.pet-prop {
+  transform-origin: 50px 20px;
+  animation: pet-prop-sway 2.2s ease-in-out infinite;
 }
 
-.edge-pet.is-walking .pet-leg-b {
-  transform-origin: 42px 52px;
-  animation: pet-step-b 0.34s ease-in-out infinite;
+@keyframes pet-prop-sway {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(9deg); }
 }
 
-.edge-pet.is-dashing .pet-leg-a {
-  transform-origin: 24px 52px;
-  animation: pet-step-a 0.16s ease-in-out infinite;
+.pet-ear-l {
+  transform-origin: 31px 28px;
+  animation: pet-ear-twitch 5.4s ease-in-out infinite;
 }
 
-.edge-pet.is-dashing .pet-leg-b {
-  transform-origin: 42px 52px;
-  animation: pet-step-b 0.16s ease-in-out infinite;
+.pet-ear-r {
+  transform-origin: 65px 28px;
+  animation: pet-ear-twitch 5.4s ease-in-out 0.12s infinite;
 }
+
+@keyframes pet-ear-twitch {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  92% { transform: rotate(-9deg); }
+  96% { transform: rotate(4deg); }
+}
+
+.pet-head {
+  transform-origin: 50px 52px;
+}
+
+.edge-pet.is-walking .pet-head {
+  animation: pet-head-bob 0.36s ease-in-out infinite;
+}
+
+.edge-pet.is-dashing .pet-head {
+  animation: pet-head-bob 0.18s ease-in-out infinite;
+}
+
+@keyframes pet-head-bob {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-2.2px) rotate(1.5deg); }
+}
+
+.pet-arm-l { transform-origin: 24px 54px; }
+.pet-arm-r { transform-origin: 76px 54px; }
+
+.edge-pet.is-walking .pet-arm-l { animation: pet-arm-swing 0.36s ease-in-out infinite; }
+.edge-pet.is-walking .pet-arm-r { animation: pet-arm-swing 0.36s ease-in-out reverse infinite; }
+.edge-pet.is-happy .pet-arm-l,
+.edge-pet.is-jumping .pet-arm-l { transform: rotate(28deg); }
+.edge-pet.is-happy .pet-arm-r,
+.edge-pet.is-jumping .pet-arm-r { transform: rotate(-28deg); }
+
+@keyframes pet-arm-swing {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(16deg); }
+}
+
+.pet-leg-a { transform-origin: 36px 76px; }
+.pet-leg-b { transform-origin: 60px 76px; }
+
+.edge-pet.is-walking .pet-leg-a { animation: pet-step-a 0.36s ease-in-out infinite; }
+.edge-pet.is-walking .pet-leg-b { animation: pet-step-b 0.36s ease-in-out infinite; }
+.edge-pet.is-dashing .pet-leg-a { animation: pet-step-a 0.16s ease-in-out infinite; }
+.edge-pet.is-dashing .pet-leg-b { animation: pet-step-b 0.16s ease-in-out infinite; }
+.edge-pet.is-jumping .pet-leg-a { transform: translateY(2px) rotate(18deg); }
+.edge-pet.is-jumping .pet-leg-b { transform: translateY(2px) rotate(-18deg); }
 
 @keyframes pet-step-a {
-  0%, 100% { transform: translateY(0) rotate(-14deg); }
-  50% { transform: translateY(-2.5px) rotate(14deg); }
+  0%, 100% { transform: translateY(0) rotate(-15deg); }
+  50% { transform: translateY(-3.5px) rotate(15deg); }
 }
 
 @keyframes pet-step-b {
-  0%, 100% { transform: translateY(-2.5px) rotate(14deg); }
-  50% { transform: translateY(0) rotate(-14deg); }
+  0%, 100% { transform: translateY(-3.5px) rotate(15deg); }
+  50% { transform: translateY(0) rotate(-15deg); }
 }
 
 .pet-eyes {
-  transform-origin: 36px 32px;
-  animation: pet-blink 4.2s ease-in-out infinite;
+  transform-origin: 54px 48px;
+  animation: pet-blink 4.4s ease-in-out infinite;
 }
 
 @keyframes pet-blink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  96% { transform: scaleY(0.1); }
+  0%, 91%, 100% { transform: scaleY(1); }
+  95.5% { transform: scaleY(0.08); }
 }
 
 .pet-emote {
   position: absolute;
   left: 50%;
-  top: -14px;
-  transform: translateX(-50%);
+  top: -16px;
   font-size: 13px;
   font-weight: 800;
   line-height: 1;
   color: var(--teal-ink);
   background: var(--surface);
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--line-strong);
   border-radius: 999px;
-  padding: 2px 6px;
+  padding: 3px 8px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -1083,14 +1165,46 @@ details.settings[open] summary {
 }
 
 .pet-emote.show {
-  animation: emote-float 1.35s ease-out forwards;
+  animation: emote-float 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
 @keyframes emote-float {
-  0% { opacity: 0; transform: translate(-50%, 4px) rotate(var(--pet-inv-rot, 0deg)) scale(0.7); }
-  20% { opacity: 1; transform: translate(-50%, -6px) rotate(var(--pet-inv-rot, 0deg)) scale(1); }
-  80% { opacity: 1; transform: translate(-50%, -14px) rotate(var(--pet-inv-rot, 0deg)) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -20px) rotate(var(--pet-inv-rot, 0deg)) scale(0.9); }
+  0% { opacity: 0; transform: translate(-50%, 6px) rotate(var(--pet-inv-rot, 0deg)) scale(0.65); }
+  18% { opacity: 1; transform: translate(-50%, -6px) rotate(var(--pet-inv-rot, 0deg)) scale(1.04); }
+  78% { opacity: 1; transform: translate(-50%, -15px) rotate(var(--pet-inv-rot, 0deg)) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -22px) rotate(var(--pet-inv-rot, 0deg)) scale(0.9); }
+}
+
+/* 微粒子特效（落地小煙塵、星芒、愛心、打盹 zZ） */
+.pet-particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  will-change: transform, opacity;
+  animation: particle-pop var(--p-dur, 0.75s) ease-out forwards;
+}
+
+.pet-particle.dust {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0 3px rgba(9, 43, 52, 0.2);
+}
+
+@keyframes particle-pop {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(var(--x0), var(--y0), 0) scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--x1), var(--y1), 0) scale(1.15);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2286,46 +2400,253 @@ details.settings[open] summary {
     const layer = $('pet-layer');
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
+    // 96x96 精緻向量角色：每隻內建「一般／開心(^ ^)／打盹(- -)」三種表情與分層可動骨架
     const SVGS = {
-      cat: `<svg class="pet-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cat-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFB366"/><stop offset="100%" stop-color="#F08030"/></linearGradient><linearGradient id="cat-head" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFC280"/><stop offset="100%" stop-color="#F48A3B"/></linearGradient><linearGradient id="cat-belly" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFDF7"/><stop offset="100%" stop-color="#FFE9C7"/></linearGradient></defs>
-        <g class="pet-tail"><path d="M16 44 C8 42 6 33 10 27 C12 24 16 25 16 29 C16 32 13 33 13 36 C13 39 17 41 20 42 Z" fill="url(#cat-body)" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 31 Q11 32.5 13.5 31" fill="none" stroke="#C95E18" stroke-width="1.6" stroke-linecap="round"/></g>
-        <g class="pet-leg-a"><rect x="20.5" y="48" width="7.5" height="12" rx="3.75" fill="#E37224" stroke="#4A2E1B" stroke-width="1.8"/><path d="M21 56 Q24.25 57.5 27.5 56" fill="none" stroke="#FFF8EB" stroke-width="1.4" stroke-linecap="round"/></g>
-        <g class="pet-leg-b"><rect x="37" y="48" width="7.5" height="12" rx="3.75" fill="url(#cat-body)" stroke="#4A2E1B" stroke-width="1.8"/><path d="M37.5 56 Q40.75 57.5 44 56" fill="none" stroke="#FFF8EB" stroke-width="1.4" stroke-linecap="round"/></g>
-        <ellipse cx="32" cy="46.5" rx="14" ry="9.5" fill="url(#cat-body)" stroke="#4A2E1B" stroke-width="1.8"/>
-        <ellipse cx="37" cy="48.5" rx="7.5" ry="6" fill="url(#cat-belly)"/>
-        <ellipse cx="28" cy="51.5" rx="3.8" ry="2.2" fill="#E87A2A" stroke="#4A2E1B" stroke-width="1.5"/>
-        <path d="M18 22 L15 9 L26 15 Z" fill="url(#cat-head)" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.5 18.5 L17 12 L23.5 15.5 Z" fill="#FF9E9E"/>
-        <path d="M38 14 L46 8 L46 21 Z" fill="url(#cat-head)" stroke="#4A2E1B" stroke-width="1.8" stroke-linejoin="round"/><path d="M40.5 15 L44.5 11.5 L44.5 18.5 Z" fill="#FF9E9E"/>
-        <ellipse cx="33" cy="29.5" rx="19" ry="15.5" fill="url(#cat-head)" stroke="#4A2E1B" stroke-width="1.8"/>
-        <ellipse cx="28" cy="18.5" rx="6.5" ry="2.6" fill="#FFFFFF" opacity="0.35" transform="rotate(-12 28 18.5)"/>
-        <path d="M29 14.5 L31 20 M34 14 L34.5 20.5 M39 15 L38 20" stroke="#C95E18" stroke-width="2" stroke-linecap="round"/><path d="M14.5 28 L19.5 28.5 M14.5 32 L19.5 31.5" stroke="#C95E18" stroke-width="1.8" stroke-linecap="round"/>
-        <ellipse cx="26.5" cy="36.5" rx="3.6" ry="2.1" fill="#FF8C8C" opacity="0.65"/><ellipse cx="45.5" cy="36" rx="3.4" ry="2" fill="#FF8C8C" opacity="0.65"/>
-        <g class="pet-eyes"><ellipse cx="29.5" cy="31.5" rx="3.4" ry="3.8" fill="#3B2314"/><circle cx="30.6" cy="30" r="1.35" fill="#FFFFFF"/><circle cx="28.7" cy="33" r="0.6" fill="#FFFFFF"/><ellipse cx="42.5" cy="31.5" rx="3.2" ry="3.7" fill="#3B2314"/><circle cx="43.5" cy="30" r="1.3" fill="#FFFFFF"/><circle cx="41.7" cy="33" r="0.55" fill="#FFFFFF"/></g>
-        <path d="M35.5 34.2 Q37 33.4 38.5 34.2 Q37.7 36 37 36 Q36.3 36 35.5 34.2 Z" fill="#FF7B7B"/><path d="M33.2 37 Q35.1 39.2 37 36.8 Q38.9 39.2 40.8 37" fill="none" stroke="#4A2E1B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      cat: `<svg class="pet-svg" viewBox="0 0 96 96" aria-hidden="true">
+        <defs>
+          <linearGradient id="cat-fur" x1="0" y1="0" x2="0.2" y2="1">
+            <stop offset="0%" stop-color="#FFD093"/>
+            <stop offset="55%" stop-color="#FAA24B"/>
+            <stop offset="100%" stop-color="#E67A24"/>
+          </linearGradient>
+          <linearGradient id="cat-body-g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFB96B"/>
+            <stop offset="100%" stop-color="#E27320"/>
+          </linearGradient>
+          <linearGradient id="cat-cream" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFDF8"/>
+            <stop offset="100%" stop-color="#FFE7C2"/>
+          </linearGradient>
+          <radialGradient id="cat-bell" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#FFF29A"/>
+            <stop offset="55%" stop-color="#F6B92B"/>
+            <stop offset="100%" stop-color="#C67D0B"/>
+          </radialGradient>
+        </defs>
+        <!-- 條紋搖擺尾巴 -->
+        <g class="pet-tail">
+          <path d="M26 67 C11 64 7 49 14 39 C18 33 25 35 24 41 C23 46 19 48 19 53 C19 58 24 61 30 62 Z" fill="url(#cat-body-g)" stroke="#4C2B14" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M12.5 46 Q17 48.5 21.5 46" fill="none" stroke="#C05514" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M13 54 Q17.5 55.5 20.5 53" fill="none" stroke="#C05514" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M14 39 C17 35 23 35.5 23.5 40 C21.5 41.5 16.5 41.5 14 39 Z" fill="#FFF7E8"/>
+        </g>
+        <!-- 後腳與前腳（附小白襪） -->
+        <g class="pet-leg-a">
+          <rect x="30" y="71" width="12" height="19" rx="6" fill="#DD6E1F" stroke="#4C2B14" stroke-width="2.6"/>
+          <path d="M31.5 83 Q36 86 40.5 83 L40.5 85 A5 5 0 0 1 31.5 85 Z" fill="#FFFDF8"/>
+        </g>
+        <g class="pet-leg-b">
+          <rect x="54" y="71" width="12" height="19" rx="6" fill="url(#cat-body-g)" stroke="#4C2B14" stroke-width="2.6"/>
+          <path d="M55.5 83 Q60 86 64.5 83 L64.5 85 A5 5 0 0 1 55.5 85 Z" fill="#FFFDF8"/>
+        </g>
+        <!-- 圓滾滾身體與白肚肚 -->
+        <ellipse cx="48" cy="69" rx="22" ry="15" fill="url(#cat-body-g)" stroke="#4C2B14" stroke-width="2.6"/>
+        <ellipse cx="55" cy="72" rx="12" ry="9.5" fill="url(#cat-cream)"/>
+        <!-- 可愛紅項圈與金色小鈴鐺 -->
+        <path d="M31 58 Q49 67 68 58" fill="none" stroke="#D94141" stroke-width="5.2" stroke-linecap="round"/>
+        <path d="M31 58 Q49 67 68 58" fill="none" stroke="#4C2B14" stroke-width="1.4" stroke-linecap="round" opacity="0.35"/>
+        <circle cx="53" cy="64.5" r="5" fill="url(#cat-bell)" stroke="#4C2B14" stroke-width="1.8"/>
+        <circle cx="51.4" cy="63" r="1.4" fill="#FFFFFF" opacity="0.85"/>
+        <path d="M50.5 66.2 Q53 67.6 55.5 66.2" fill="none" stroke="#7A4905" stroke-width="1.2" stroke-linecap="round"/>
+        <!-- 頭部與可動耳朵 -->
+        <g class="pet-head">
+          <g class="pet-ear-l">
+            <path d="M27 34 L22 13 L40 23 Z" fill="url(#cat-fur)" stroke="#4C2B14" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M27.5 29 L25 18.5 L35.5 24 Z" fill="#FFA8B3"/>
+          </g>
+          <g class="pet-ear-r">
+            <path d="M57 22 L70 12 L71 33 Z" fill="url(#cat-fur)" stroke="#4C2B14" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M60.5 23.5 L68 17.5 L68 29 Z" fill="#FFA8B3"/>
+          </g>
+          <ellipse cx="50" cy="43" rx="28.5" ry="23" fill="url(#cat-fur)" stroke="#4C2B14" stroke-width="2.6"/>
+          <!-- 頭頂柔和光澤與虎斑紋 -->
+          <ellipse cx="42" cy="27" rx="10" ry="4" fill="#FFFFFF" opacity="0.34" transform="rotate(-12 42 27)"/>
+          <path d="M43 21.5 L45.5 29 M50 20.5 L50.5 29.5 M57 21.5 L55.5 29" stroke="#C55A16" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M22.5 41 L29.5 42 M22.5 47 L29.5 46" stroke="#C55A16" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- 腮紅與鬍鬚 -->
+          <ellipse cx="38" cy="53" rx="5.5" ry="3.2" fill="#FF8C94" opacity="0.62"/>
+          <ellipse cx="68" cy="52.5" rx="5.2" ry="3" fill="#FF8C94" opacity="0.62"/>
+          <path d="M27 49 L18 47.5 M27 53 L18 54.5 M73 48.5 L81 47 M73 52.5 L81 54" stroke="#6E3F1C" stroke-width="1.7" stroke-linecap="round" opacity="0.75"/>
+          <!-- 表情 1：一般眨眼 -->
+          <g class="expr-normal">
+            <g class="pet-eyes">
+              <ellipse cx="43" cy="46" rx="4.9" ry="5.6" fill="#3B2112"/>
+              <circle cx="44.7" cy="43.8" r="2" fill="#FFFFFF"/>
+              <circle cx="41.8" cy="48.2" r="0.9" fill="#FFFFFF"/>
+              <ellipse cx="63" cy="46" rx="4.7" ry="5.5" fill="#3B2112"/>
+              <circle cx="64.6" cy="43.8" r="1.95" fill="#FFFFFF"/>
+              <circle cx="61.8" cy="48.2" r="0.9" fill="#FFFFFF"/>
+            </g>
+            <path d="M51 49.5 Q53.5 48.2 56 49.5 Q54.8 52.3 53.5 52.3 Q52.2 52.3 51 49.5 Z" fill="#FF7989"/>
+            <path d="M47.8 53.8 Q50.6 57.2 53.5 53.6 Q56.4 57.2 59.2 53.8" fill="none" stroke="#4C2B14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- 表情 2：開心 ^ ^ -->
+          <g class="expr-happy">
+            <path d="M38.5 47 Q43 41 47.5 47" fill="none" stroke="#3B2112" stroke-width="3" stroke-linecap="round"/>
+            <path d="M58.5 47 Q63 41 67.5 47" fill="none" stroke="#3B2112" stroke-width="3" stroke-linecap="round"/>
+            <path d="M51 49.5 Q53.5 48.2 56 49.5 Q54.8 52.2 53.5 52.2 Q52.2 52.2 51 49.5 Z" fill="#FF7989"/>
+            <path d="M48 53.5 Q53.5 60.5 59 53.5 Z" fill="#FF7B89" stroke="#4C2B14" stroke-width="1.9" stroke-linejoin="round"/>
+          </g>
+          <!-- 表情 3：打盹 - - -->
+          <g class="expr-sleep">
+            <path d="M38.5 47 Q43 50.5 47.5 47" fill="none" stroke="#4C2B14" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M58.5 47 Q63 50.5 67.5 47" fill="none" stroke="#4C2B14" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M51 50 Q53.5 49 56 50 Q54.8 52.2 53.5 52.2 Q52.2 52.2 51 50 Z" fill="#FF8C98"/>
+            <path d="M50.5 55 Q53.5 57.2 56.5 55" fill="none" stroke="#4C2B14" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </g>
       </svg>`,
 
-      pill: `<svg class="pet-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="pill-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#E6F2F5"/></linearGradient><linearGradient id="pill-bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#58D2E0"/><stop offset="100%" stop-color="#229BB0"/></linearGradient><clipPath id="pill-clip"><rect x="14" y="10" width="38" height="42" rx="19"/></clipPath></defs>
-        <g class="pet-leg-a"><path d="M24 49 L24 56 C24 58.2 21.5 59.5 21.5 60 L26.5 60 C27.8 60 28.5 58.6 28.5 57 L28.5 49 Z" fill="#1E8A9E" stroke="#1E3F4D" stroke-width="1.8" stroke-linejoin="round"/></g>
-        <g class="pet-leg-b"><path d="M39.5 49 L39.5 56 C39.5 58.5 40.8 60 42.5 60 L46.5 60 C47.5 60 48 58.4 46.8 57.2 L44 55 L44 49 Z" fill="#2BA7BC" stroke="#1E3F4D" stroke-width="1.8" stroke-linejoin="round"/></g>
-        <path d="M15 36 Q9 38 9 43 M50 36 Q56 34 56 29" fill="none" stroke="#1E3F4D" stroke-width="4.5" stroke-linecap="round"/><path d="M15 36 Q9 38 9 43 M50 36 Q56 34 56 29" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-        <g clip-path="url(#pill-clip)"><rect x="14" y="10" width="38" height="27" fill="url(#pill-top)"/><rect x="14" y="37" width="38" height="16" fill="url(#pill-bot)"/><line x1="13" y1="37" x2="53" y2="37" stroke="#1E3F4D" stroke-width="1.8"/></g>
-        <rect x="14" y="10" width="38" height="42" rx="19" fill="none" stroke="#1E3F4D" stroke-width="2"/>
-        <ellipse cx="22.5" cy="19.5" rx="3" ry="6.5" fill="#FFFFFF" opacity="0.85" transform="rotate(25 22.5 19.5)"/><circle cx="19" cy="28" r="1.8" fill="#FFFFFF" opacity="0.8"/>
-        <path d="M31.5 15 H36.5 V18.5 H40 V23.5 H36.5 V27 H31.5 V23.5 H28 V18.5 H31.5 Z" fill="#35B3C7" stroke="#1E3F4D" stroke-width="1.4" stroke-linejoin="round"/>
-        <ellipse cx="26.5" cy="34.5" rx="3.3" ry="1.9" fill="#FF9AA2" opacity="0.7"/><ellipse cx="45.5" cy="34" rx="3.1" ry="1.8" fill="#FF9AA2" opacity="0.7"/>
-        <g class="pet-eyes"><ellipse cx="29.5" cy="31.5" rx="3.2" ry="3.7" fill="#1E3F4D"/><circle cx="30.6" cy="30" r="1.3" fill="#FFFFFF"/><circle cx="28.7" cy="32.9" r="0.55" fill="#FFFFFF"/><ellipse cx="42.5" cy="31.5" rx="3.1" ry="3.6" fill="#1E3F4D"/><circle cx="43.5" cy="30" r="1.25" fill="#FFFFFF"/><circle cx="41.7" cy="32.9" r="0.55" fill="#FFFFFF"/></g>
-        <path d="M34 34.5 Q37 38.2 40 34.2" fill="none" stroke="#1E3F4D" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="30" cy="44" rx="5.5" ry="1.8" fill="#FFFFFF" opacity="0.28"/>
+      pill: `<svg class="pet-svg" viewBox="0 0 96 96" aria-hidden="true">
+        <defs>
+          <linearGradient id="pill-top-g" x1="0.1" y1="0" x2="0.9" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="70%" stop-color="#F2FAFC"/>
+            <stop offset="100%" stop-color="#D5ECF2"/>
+          </linearGradient>
+          <linearGradient id="pill-bot-g" x1="0" y1="0" x2="0.2" y2="1">
+            <stop offset="0%" stop-color="#5CE1EE"/>
+            <stop offset="55%" stop-color="#21B2C7"/>
+            <stop offset="100%" stop-color="#117E91"/>
+          </linearGradient>
+          <clipPath id="pill-mask">
+            <rect x="21" y="13" width="54" height="64" rx="27"/>
+          </clipPath>
+        </defs>
+        <!-- 小鞋子雙腳 -->
+        <g class="pet-leg-a">
+          <path d="M34 73 L34 83 C34 86.5 30 88.5 30 89.5 L39 89.5 C41.2 89.5 42.5 87.5 42.5 85 L42.5 73 Z" fill="#147B8E" stroke="#163844" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M31.5 87.5 H41" stroke="#A7F0F7" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+        <g class="pet-leg-b">
+          <path d="M55 73 L55 83 C55 87 57 89.5 60 89.5 L67 89.5 C68.8 89.5 69.5 87.2 67.5 85.4 L63 82 L63 73 Z" fill="#239EB3" stroke="#163844" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M57 87.5 H66.5" stroke="#A7F0F7" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+        <!-- 可動小手臂 -->
+        <g class="pet-arm-l">
+          <path d="M22 52 Q11 54 11 63" fill="none" stroke="#163844" stroke-width="7.2" stroke-linecap="round"/>
+          <path d="M22 52 Q11 54 11 63" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+        </g>
+        <g class="pet-arm-r">
+          <path d="M74 52 Q85 49 85 40" fill="none" stroke="#163844" stroke-width="7.2" stroke-linecap="round"/>
+          <path d="M74 52 Q85 49 85 40" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+        </g>
+        <!-- 膠囊主體（含內漸層、反光與接縫） -->
+        <g class="pet-head">
+          <g clip-path="url(#pill-mask)">
+            <rect x="21" y="13" width="54" height="40" fill="url(#pill-top-g)"/>
+            <rect x="21" y="53" width="54" height="26" fill="url(#pill-bot-g)"/>
+            <rect x="21" y="53" width="54" height="3.5" fill="#9AF1F9" opacity="0.55"/>
+            <line x1="20" y1="53" x2="76" y2="53" stroke="#163844" stroke-width="2.4"/>
+            <ellipse cx="46" cy="67" rx="11" ry="3.2" fill="#FFFFFF" opacity="0.24"/>
+          </g>
+          <rect x="21" y="13" width="54" height="64" rx="27" fill="none" stroke="#163844" stroke-width="2.8"/>
+          <!-- 玻璃感高光 -->
+          <ellipse cx="32.5" cy="27" rx="4.2" ry="9.5" fill="#FFFFFF" opacity="0.9" transform="rotate(24 32.5 27)"/>
+          <circle cx="27.5" cy="39" r="2.4" fill="#FFFFFF" opacity="0.85"/>
+          <!-- 精緻醫療十字徽章 -->
+          <path d="M46.5 20 H53.5 V25 H58.5 V32 H53.5 V37 H46.5 V32 H41.5 V25 H46.5 Z" fill="#29B9CE" stroke="#163844" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M48.5 22.2 H51.5 V26.8" fill="none" stroke="#B6F6FC" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- 腮紅 -->
+          <ellipse cx="37.5" cy="49.5" rx="4.8" ry="2.7" fill="#FF92A2" opacity="0.72"/>
+          <ellipse cx="66.5" cy="49" rx="4.6" ry="2.6" fill="#FF92A2" opacity="0.72"/>
+          <!-- 表情 1：一般眨眼 -->
+          <g class="expr-normal">
+            <g class="pet-eyes">
+              <ellipse cx="42.5" cy="45" rx="4.5" ry="5.3" fill="#163844"/>
+              <circle cx="44" cy="42.8" r="1.9" fill="#FFFFFF"/>
+              <circle cx="41.4" cy="47.2" r="0.85" fill="#FFFFFF"/>
+              <ellipse cx="61.5" cy="45" rx="4.4" ry="5.2" fill="#163844"/>
+              <circle cx="62.9" cy="42.8" r="1.85" fill="#FFFFFF"/>
+              <circle cx="60.4" cy="47.2" r="0.85" fill="#FFFFFF"/>
+            </g>
+            <path d="M49 49 Q53.5 54 58 48.8" fill="none" stroke="#163844" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <!-- 表情 2：開心 ^ ^ -->
+          <g class="expr-happy">
+            <path d="M38 46 Q42.5 40 47 46" fill="none" stroke="#163844" stroke-width="2.9" stroke-linecap="round"/>
+            <path d="M57 46 Q61.5 40 66 46" fill="none" stroke="#163844" stroke-width="2.9" stroke-linecap="round"/>
+            <path d="M48 48.8 Q53 56.5 58 48.8 Z" fill="#FF7F91" stroke="#163844" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+          <!-- 表情 3：打盹 - - -->
+          <g class="expr-sleep">
+            <path d="M38 46 Q42.5 49.5 47 46" fill="none" stroke="#163844" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M57 46 Q61.5 49.5 66 46" fill="none" stroke="#163844" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M50 50.5 Q53 52.8 56 50.5" fill="none" stroke="#163844" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </g>
       </svg>`,
 
-      frog: `<svg class="pet-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="frog-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9CE678"/><stop offset="100%" stop-color="#53B847"/></linearGradient><linearGradient id="frog-head" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B0F08A"/><stop offset="100%" stop-color="#5EC251"/></linearGradient><linearGradient id="frog-belly" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FCFFDF"/><stop offset="100%" stop-color="#DFF5A9"/></linearGradient></defs>
-        <g class="pet-leg-a"><path d="M22 48 C18 49 16 53 18 57 C19 59 22 60 26 60 L29 60 C30 60 30 57.5 27.5 57 L25 56 C27 53 26.5 49 22 48 Z" fill="#46A63C" stroke="#244720" stroke-width="1.8" stroke-linejoin="round"/></g>
-        <g class="pet-leg-b"><path d="M39 48 C43 49 45 53 44 56.5 L47 57.2 C48.5 57.6 48.2 60 46 60 L40.5 60 C38.5 60 37.5 58 38 55.5 L39 48 Z" fill="url(#frog-body)" stroke="#244720" stroke-width="1.8" stroke-linejoin="round"/></g>
-        <ellipse cx="32.5" cy="46.5" rx="14.5" ry="9.5" fill="url(#frog-body)" stroke="#244720" stroke-width="1.8"/><ellipse cx="37" cy="48.5" rx="8.5" ry="6.2" fill="url(#frog-belly)"/>
-        <circle cx="26.5" cy="21" r="8.2" fill="url(#frog-head)" stroke="#244720" stroke-width="1.8"/><circle cx="42" cy="21" r="7.8" fill="url(#frog-head)" stroke="#244720" stroke-width="1.8"/>
-        <ellipse cx="33" cy="31.5" rx="18.5" ry="13.5" fill="url(#frog-head)" stroke="#244720" stroke-width="1.8"/>
-        <ellipse cx="23.5" cy="35" rx="3.8" ry="2.2" fill="#FF8C94" opacity="0.7"/><ellipse cx="46.5" cy="34.5" rx="3.5" ry="2.1" fill="#FF8C94" opacity="0.7"/>
-        <g class="pet-eyes"><ellipse cx="29.5" cy="30.5" rx="3.5" ry="3.8" fill="#1F3B1B"/><circle cx="30.6" cy="29" r="1.35" fill="#FFFFFF"/><circle cx="28.7" cy="31.9" r="0.6" fill="#FFFFFF"/><ellipse cx="42.5" cy="30.5" rx="3.3" ry="3.7" fill="#1F3B1B"/><circle cx="43.5" cy="29" r="1.3" fill="#FFFFFF"/><circle cx="41.7" cy="31.9" r="0.55" fill="#FFFFFF"/></g>
-        <ellipse cx="35.5" cy="33.5" rx="0.8" ry="0.6" fill="#244720"/><ellipse cx="38.5" cy="33.5" rx="0.8" ry="0.6" fill="#244720"/><path d="M29.5 37 Q36.5 41.5 43.5 36.5" fill="none" stroke="#244720" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="24" cy="24.5" rx="2.8" ry="1.4" fill="#FFFFFF" opacity="0.45" transform="rotate(-20 24 24.5)"/>
+      frog: `<svg class="pet-svg" viewBox="0 0 96 96" aria-hidden="true">
+        <defs>
+          <linearGradient id="frog-body-g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#A8F07F"/>
+            <stop offset="60%" stop-color="#60C752"/>
+            <stop offset="100%" stop-color="#3E9E36"/>
+          </linearGradient>
+          <linearGradient id="frog-head-g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#BEF797"/>
+            <stop offset="65%" stop-color="#68CE58"/>
+            <stop offset="100%" stop-color="#48AD3D"/>
+          </linearGradient>
+          <linearGradient id="frog-belly-g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FEFFE6"/>
+            <stop offset="100%" stop-color="#DCF5A2"/>
+          </linearGradient>
+        </defs>
+        <!-- 彈簧蹼足 -->
+        <g class="pet-leg-a">
+          <path d="M31 71 C24 73 22 79 25 85 C26.5 88 31 89.5 37 89.5 L42 89.5 C44 89.5 44 85.8 40 85 L36.5 83.5 C39.5 79 38.5 73 31 71 Z" fill="#3D9A35" stroke="#1F421B" stroke-width="2.6" stroke-linejoin="round"/>
+        </g>
+        <g class="pet-leg-b">
+          <path d="M57 71 C63 73 66 79 64.5 84.5 L69.5 85.5 C72 86.2 71.5 89.5 68 89.5 L59.5 89.5 C56 89.5 54.5 86.5 55.5 82.5 L57 71 Z" fill="url(#frog-body-g)" stroke="#1F421B" stroke-width="2.6" stroke-linejoin="round"/>
+        </g>
+        <!-- 飽滿小肚子 -->
+        <ellipse cx="48.5" cy="70" rx="22" ry="14.5" fill="url(#frog-body-g)" stroke="#1F421B" stroke-width="2.6"/>
+        <ellipse cx="55" cy="73" rx="13" ry="9.5" fill="url(#frog-belly-g)"/>
+        <!-- 頭部與頭頂搖曳嫩葉 -->
+        <g class="pet-head">
+          <g class="pet-prop">
+            <path d="M50 26 Q50 15 55 10" fill="none" stroke="#2D6E25" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M53 14 C56 5 68 6 68 14 C64 19 56 19 53 14 Z" fill="#8FE85E" stroke="#1F421B" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M51 16 C45 9 36 12 38 19 C43 21 49 19 51 16 Z" fill="#A9F37B" stroke="#1F421B" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+          <circle cx="38" cy="34" r="12" fill="url(#frog-head-g)" stroke="#1F421B" stroke-width="2.6"/>
+          <circle cx="62" cy="34" r="11.5" fill="url(#frog-head-g)" stroke="#1F421B" stroke-width="2.6"/>
+          <ellipse cx="49" cy="49" rx="28" ry="20" fill="url(#frog-head-g)" stroke="#1F421B" stroke-width="2.6"/>
+          <ellipse cx="35" cy="39" rx="4.5" ry="2.2" fill="#FFFFFF" opacity="0.45" transform="rotate(-18 35 39)"/>
+          <!-- 腮紅與小鼻孔 -->
+          <ellipse cx="34" cy="54" rx="5.5" ry="3.2" fill="#FF8E9B" opacity="0.72"/>
+          <ellipse cx="69" cy="53.5" rx="5.2" ry="3" fill="#FF8E9B" opacity="0.72"/>
+          <circle cx="52" cy="51.5" r="1.2" fill="#1F421B"/>
+          <circle cx="57" cy="51.5" r="1.2" fill="#1F421B"/>
+          <!-- 表情 1：一般眨眼 -->
+          <g class="expr-normal">
+            <g class="pet-eyes">
+              <circle cx="39" cy="35" r="6.8" fill="#FFFFFF" stroke="#1F421B" stroke-width="1.8"/>
+              <circle cx="40.8" cy="35" r="4" fill="#193316"/>
+              <circle cx="42" cy="33.2" r="1.6" fill="#FFFFFF"/>
+              <circle cx="39.5" cy="36.8" r="0.7" fill="#FFFFFF"/>
+              <circle cx="62" cy="35" r="6.5" fill="#FFFFFF" stroke="#1F421B" stroke-width="1.8"/>
+              <circle cx="63.6" cy="35" r="3.9" fill="#193316"/>
+              <circle cx="64.8" cy="33.2" r="1.55" fill="#FFFFFF"/>
+              <circle cx="62.4" cy="36.8" r="0.7" fill="#FFFFFF"/>
+            </g>
+            <path d="M43 56.5 Q54 63.5 65 56" fill="none" stroke="#1F421B" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+          <!-- 表情 2：開心 ^ ^ -->
+          <g class="expr-happy">
+            <path d="M34 36 Q39 29.5 44 36" fill="none" stroke="#193316" stroke-width="3" stroke-linecap="round"/>
+            <path d="M57 36 Q62 29.5 67 36" fill="none" stroke="#193316" stroke-width="3" stroke-linecap="round"/>
+            <path d="M44 55.5 Q54 66 64 55.5 Z" fill="#FF8191" stroke="#1F421B" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+          <!-- 表情 3：打盹 - - -->
+          <g class="expr-sleep">
+            <path d="M34 36 Q39 39.5 44 36" fill="none" stroke="#1F421B" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M57 36 Q62 39.5 67 36" fill="none" stroke="#1F421B" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M47 57.5 Q54 60.5 61 57.5" fill="none" stroke="#1F421B" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+        </g>
       </svg>`
     };
 
@@ -2338,9 +2659,9 @@ details.settings[open] summary {
     };
 
     const PERSONALITY = {
-      cat:  { speed: 58, hopProb: 0.24, flipProb: 0.12, idleProb: 0.34, dashProb: 0.16, emotes: ['♪', 'zZ', '♥', '喵~'] },
-      pill: { speed: 68, hopProb: 0.36, flipProb: 0.22, idleProb: 0.20, dashProb: 0.22, emotes: ['✨', '♪', '加油', '♥'] },
-      frog: { speed: 62, hopProb: 0.48, flipProb: 0.20, idleProb: 0.22, dashProb: 0.10, emotes: ['呱♪', '✨', '♥', '跳!'] }
+      cat:  { speed: 56, hopProb: 0.22, flipProb: 0.12, dashProb: 0.14, waveProb: 0.18, napProb: 0.22, emotes: ['喵~', '辛苦了', '♪', '♥'] },
+      pill: { speed: 66, hopProb: 0.32, flipProb: 0.20, dashProb: 0.20, waveProb: 0.16, napProb: 0.08, emotes: ['加油!', '快到了', '✨', '♪'] },
+      frog: { speed: 60, hopProb: 0.42, flipProb: 0.20, dashProb: 0.08, waveProb: 0.14, napProb: 0.12, emotes: ['呱♪', '跳跳!', '✨', '♥'] }
     };
 
     let pets = [];
@@ -2348,7 +2669,8 @@ details.settings[open] summary {
     let rafId = 0;
     let lastTs = 0;
     let lastCallTs = -1;
-    let currentSize = 44;
+    let currentSize = 56;
+    let liveParticles = 0;
 
     function rand(min, max) {
       return min + Math.random() * (max - min);
@@ -2360,12 +2682,74 @@ details.settings[open] summary {
 
     function computeSize() {
       const dim = Math.min(window.innerWidth, window.innerHeight);
-      return Math.round(Math.max(36, Math.min(48, dim * 0.055)));
+      return Math.round(Math.max(46, Math.min(66, dim * 0.068)));
     }
 
     function edgeLength(edge) {
       const len = (edge === 0 || edge === 2 ? window.innerWidth : window.innerHeight) - currentSize;
-      return Math.max(40, len);
+      return Math.max(48, len);
+    }
+
+    function getEdgeCoords(pet) {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const maxX = Math.max(0, W - currentSize);
+      const maxY = Math.max(0, H - currentSize);
+      const tClamped = Math.min(edgeLength(pet.edge), Math.max(0, pet.t));
+      if (pet.edge === 0) return { x: tClamped, y: maxY, nx: 0, ny: -1 };
+      if (pet.edge === 1) return { x: maxX, y: maxY - tClamped, nx: -1, ny: 0 };
+      if (pet.edge === 2) return { x: maxX - tClamped, y: 0, nx: 0, ny: 1 };
+      return { x: 0, y: tClamped, nx: 1, ny: 0 };
+    }
+
+    function spawnParticle(x, y, dx, dy, opts = {}) {
+      if (liveParticles >= 18 || document.hidden || reducedMotion?.matches) return;
+      const p = document.createElement('span');
+      p.className = opts.dust ? 'pet-particle dust' : 'pet-particle';
+      if (!opts.dust) {
+        p.textContent = opts.text || '✦';
+        p.style.color = opts.color || '#f5a623';
+      }
+      p.style.setProperty('--x0', `${x.toFixed(1)}px`);
+      p.style.setProperty('--y0', `${y.toFixed(1)}px`);
+      p.style.setProperty('--x1', `${(x + dx).toFixed(1)}px`);
+      p.style.setProperty('--y1', `${(y + dy).toFixed(1)}px`);
+      p.style.setProperty('--p-dur', `${opts.dur || 0.72}s`);
+      liveParticles++;
+      p.addEventListener('animationend', () => {
+        p.remove();
+        liveParticles = Math.max(0, liveParticles - 1);
+      }, { once: true });
+      layer.appendChild(p);
+    }
+
+    function spawnLandingDust(pet) {
+      const { x, y, nx, ny } = getEdgeCoords(pet);
+      const cx = x + currentSize * 0.5 - nx * currentSize * 0.36;
+      const cy = y + currentSize * 0.5 - ny * currentSize * 0.36;
+      const tx = -ny;
+      const ty = nx;
+      spawnParticle(cx, cy, tx * 16 + nx * 8, ty * 16 + ny * 8, { dust: true, dur: 0.45 });
+      spawnParticle(cx, cy, -tx * 16 + nx * 8, -ty * 16 + ny * 8, { dust: true, dur: 0.45 });
+    }
+
+    function spawnBurst(pet, symbols, colors) {
+      const { x, y, nx, ny } = getEdgeCoords(pet);
+      const cx = x + currentSize * 0.5 + nx * (pet.jumpH + currentSize * 0.25);
+      const cy = y + currentSize * 0.5 + ny * (pet.jumpH + currentSize * 0.25);
+      const tx = -ny;
+      const ty = nx;
+      for (let i = 0; i < 3; i++) {
+        const spread = (i - 1) * 20 + rand(-6, 6);
+        const lift = rand(22, 42);
+        spawnParticle(
+          cx + rand(-6, 6),
+          cy + rand(-6, 6),
+          tx * spread + nx * lift,
+          ty * spread + ny * lift,
+          { text: pick(symbols), color: pick(colors), dur: rand(0.7, 0.95) }
+        );
+      }
     }
 
     function showEmote(pet, text) {
@@ -2382,6 +2766,12 @@ details.settings[open] summary {
       el.style.width = `${currentSize}px`;
       el.style.height = `${currentSize}px`;
 
+      const shadow = document.createElement('div');
+      shadow.className = 'pet-shadow';
+
+      const jumper = document.createElement('div');
+      jumper.className = 'pet-jumper';
+
       const inner = document.createElement('div');
       inner.className = 'pet-inner';
       inner.innerHTML = SVGS[kind];
@@ -2389,7 +2779,8 @@ details.settings[open] summary {
       const emoteEl = document.createElement('span');
       emoteEl.className = 'pet-emote';
 
-      el.append(inner, emoteEl);
+      jumper.append(inner, emoteEl);
+      el.append(shadow, jumper);
       layer.appendChild(el);
 
       const startEdges = [0, 2, 1];
@@ -2402,64 +2793,93 @@ details.settings[open] summary {
         kind,
         trait: PERSONALITY[kind],
         el,
+        shadow,
+        jumper,
         inner,
         emoteEl,
         edge,
         t,
         dir,
         visualRot: -edge * 90,
-        state: 'walk',      // 'walk' | 'hop' | 'flip' | 'dash' | 'idle' | 'celebrate'
+        state: 'walk', // 'walk' | 'hop' | 'flip' | 'dash' | 'wave' | 'nap' | 'celebrate'
         timer: rand(1.4, 3.2),
         dur: 1,
         jumpH: 0,
-        jumpPeak: 42,
+        jumpPeak: 38,
         flipAngle: 0,
         squashTimer: 0,
         celebrateLeft: 0,
-        greetCooldown: 2
+        greetCooldown: 2,
+        napTick: 0
       };
     }
 
     function setVisualClass(pet) {
       pet.el.classList.toggle('is-walking', pet.state === 'walk');
       pet.el.classList.toggle('is-dashing', pet.state === 'dash');
+      pet.el.classList.toggle('is-jumping', pet.state === 'hop' || pet.state === 'flip' || pet.state === 'celebrate');
+      pet.el.classList.toggle('is-happy', pet.state === 'wave' || pet.state === 'celebrate' || pet.state === 'flip');
+      pet.el.classList.toggle('is-sleeping', pet.state === 'nap');
     }
 
     function startHop(pet, isFlip = false) {
       pet.state = isFlip ? 'flip' : 'hop';
-      pet.dur = isFlip ? rand(0.72, 0.86) : rand(0.48, 0.66);
+      pet.dur = isFlip ? rand(0.72, 0.86) : rand(0.48, 0.64);
       pet.timer = pet.dur;
-      pet.jumpPeak = isFlip ? rand(56, 82) : rand(30, 52);
+      pet.jumpPeak = isFlip ? rand(44, 62) : rand(26, 44);
       pet.flipAngle = 0;
-      if (isFlip) showEmote(pet, '✨');
       setVisualClass(pet);
+      if (isFlip) {
+        showEmote(pet, '✨');
+        spawnBurst(pet, ['✦', '✨', '★'], ['#f6b92b', '#21b2c7', '#ff7b89']);
+      }
     }
 
     function chooseNextBehavior(pet) {
       const r = Math.random();
       const tr = pet.trait;
-      if (r < tr.hopProb) {
+      let acc = tr.hopProb;
+      if (r < acc) {
         startHop(pet, false);
-      } else if (r < tr.hopProb + tr.flipProb) {
-        startHop(pet, true);
-      } else if (r < tr.hopProb + tr.flipProb + tr.dashProb) {
-        pet.state = 'dash';
-        pet.dur = rand(0.9, 1.5);
-        pet.timer = pet.dur;
-        setVisualClass(pet);
-      } else if (r < tr.hopProb + tr.flipProb + tr.dashProb + tr.idleProb) {
-        pet.state = 'idle';
-        pet.dur = rand(1.4, 2.8);
-        pet.timer = pet.dur;
-        if (Math.random() < 0.65) showEmote(pet, pick(tr.emotes));
-        setVisualClass(pet);
-      } else {
-        pet.state = 'walk';
-        pet.dur = rand(2.2, 4.6);
-        pet.timer = pet.dur;
-        if (Math.random() < 0.3) pet.dir *= -1;
-        setVisualClass(pet);
+        return;
       }
+      acc += tr.flipProb;
+      if (r < acc) {
+        startHop(pet, true);
+        return;
+      }
+      acc += tr.dashProb;
+      if (r < acc) {
+        pet.state = 'dash';
+        pet.dur = rand(0.9, 1.45);
+        pet.timer = pet.dur;
+        setVisualClass(pet);
+        return;
+      }
+      acc += tr.waveProb;
+      if (r < acc) {
+        pet.state = 'wave';
+        pet.dur = rand(1.5, 2.4);
+        pet.timer = pet.dur;
+        setVisualClass(pet);
+        showEmote(pet, pick(tr.emotes));
+        spawnBurst(pet, ['♪', '♥', '✦'], ['#ff7b89', '#f6b92b', '#21b2c7']);
+        return;
+      }
+      acc += tr.napProb;
+      if (r < acc) {
+        pet.state = 'nap';
+        pet.dur = rand(2.4, 4.0);
+        pet.timer = pet.dur;
+        pet.napTick = 0.2;
+        setVisualClass(pet);
+        return;
+      }
+      pet.state = 'walk';
+      pet.dur = rand(2.2, 4.4);
+      pet.timer = pet.dur;
+      if (Math.random() < 0.3) pet.dir *= -1;
+      setVisualClass(pet);
     }
 
     function advanceAlongEdge(pet, dist) {
@@ -2488,7 +2908,8 @@ details.settings[open] summary {
         advanceAlongEdge(pet, pet.dir * pet.trait.speed * dt);
         if (pet.timer <= 0) chooseNextBehavior(pet);
       } else if (pet.state === 'dash') {
-        advanceAlongEdge(pet, pet.dir * pet.trait.speed * 2.15 * dt);
+        advanceAlongEdge(pet, pet.dir * pet.trait.speed * 2.1 * dt);
+        if (Math.random() < dt * 7) spawnLandingDust(pet);
         if (pet.timer <= 0) {
           pet.state = 'walk';
           pet.timer = rand(1.8, 3.6);
@@ -2497,7 +2918,7 @@ details.settings[open] summary {
       } else if (pet.state === 'hop' || pet.state === 'flip') {
         const progress = Math.min(1, Math.max(0, 1 - pet.timer / pet.dur));
         pet.jumpH = 4 * pet.jumpPeak * progress * (1 - progress);
-        advanceAlongEdge(pet, pet.dir * pet.trait.speed * 1.15 * dt);
+        advanceAlongEdge(pet, pet.dir * pet.trait.speed * 1.12 * dt);
         if (pet.state === 'flip') {
           pet.flipAngle = progress * 360 * pet.dir;
         }
@@ -2505,15 +2926,17 @@ details.settings[open] summary {
           pet.jumpH = 0;
           pet.flipAngle = 0;
           pet.squashTimer = 0.22;
+          spawnLandingDust(pet);
           pet.state = 'walk';
-          pet.timer = rand(1.6, 3.8);
+          pet.timer = rand(1.6, 3.6);
           setVisualClass(pet);
         }
       } else if (pet.state === 'celebrate') {
         const progress = Math.min(1, Math.max(0, 1 - pet.timer / pet.dur));
-        pet.jumpH = 4 * 46 * progress * (1 - progress);
+        pet.jumpH = 4 * 40 * progress * (1 - progress);
         if (pet.timer <= 0) {
           pet.squashTimer = 0.18;
+          spawnLandingDust(pet);
           if (pet.celebrateLeft > 1) {
             pet.celebrateLeft--;
             pet.dur = 0.42;
@@ -2525,11 +2948,32 @@ details.settings[open] summary {
             setVisualClass(pet);
           }
         }
-      } else if (pet.state === 'idle') {
+      } else if (pet.state === 'wave') {
+        pet.jumpH = Math.abs(Math.sin(nowSec * 9)) * 4;
+        if (pet.timer <= 0) {
+          if (Math.random() < 0.4) pet.dir *= -1;
+          pet.state = 'walk';
+          pet.timer = rand(2.0, 4.0);
+          setVisualClass(pet);
+        }
+      } else if (pet.state === 'nap') {
+        pet.napTick -= dt;
+        if (pet.napTick <= 0) {
+          pet.napTick = 0.95;
+          const { x, y, nx, ny } = getEdgeCoords(pet);
+          const cx = x + currentSize * 0.5 + nx * currentSize * 0.35;
+          const cy = y + currentSize * 0.5 + ny * currentSize * 0.35;
+          spawnParticle(cx, cy, nx * 26 + rand(-8, 8), ny * 26 + rand(-8, 8), {
+            text: Math.random() < 0.5 ? 'z' : 'Z',
+            color: '#6fb3c0',
+            dur: 1.15
+          });
+        }
         if (pet.timer <= 0) {
           if (Math.random() < 0.45) pet.dir *= -1;
+          pet.squashTimer = 0.16;
           pet.state = 'walk';
-          pet.timer = rand(2.0, 4.2);
+          pet.timer = rand(2.2, 4.2);
           setVisualClass(pet);
         }
       }
@@ -2540,50 +2984,37 @@ details.settings[open] summary {
       if (Math.abs(delta) < 0.4) pet.visualRot = targetRot;
       else pet.visualRot += delta * Math.min(1, dt * 14);
 
-      // 計算螢幕座標 (x, y) 與內縮跳躍向量
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      const maxX = Math.max(0, W - currentSize);
-      const maxY = Math.max(0, H - currentSize);
-      const tClamped = Math.min(edgeLength(pet.edge), Math.max(0, pet.t));
-      let x = 0;
-      let y = 0;
+      const { x, y } = getEdgeCoords(pet);
 
-      if (pet.edge === 0) {
-        x = tClamped;
-        y = maxY - pet.jumpH;
-      } else if (pet.edge === 1) {
-        x = maxX - pet.jumpH;
-        y = maxY - tClamped;
-      } else if (pet.edge === 2) {
-        x = maxX - tClamped;
-        y = pet.jumpH;
-      } else {
-        x = pet.jumpH;
-        y = tClamped;
-      }
-
-      // 彈性伸縮（起跳拉長、落地壓扁、待機呼吸、衝刺微傾）
+      // 彈性伸縮（起跳拉長、落地壓扁、打盹趴低呼吸、衝刺微傾）
       let sx = 1;
       let sy = 1;
       let skew = 0;
-      if (pet.jumpH > 4) {
+      if (pet.jumpH > 5) {
         sx = 0.9;
         sy = 1.12;
       } else if (pet.squashTimer > 0) {
         const p = pet.squashTimer / 0.22;
         sx = 1 + 0.22 * p;
         sy = 1 - 0.22 * p;
-      } else if (pet.state === 'idle') {
-        const breath = Math.sin(nowSec * 3.2) * 0.04;
-        sx = 1 + breath;
-        sy = 1 - breath;
+      } else if (pet.state === 'nap') {
+        const breath = Math.sin(nowSec * 2.6) * 0.045;
+        sx = 1.08 + breath;
+        sy = 0.87 - breath;
       } else if (pet.state === 'dash') {
         skew = -8 * pet.dir;
       }
 
+      // 接地陰影隨跳躍高度縮放淡出
+      const jumpRatio = Math.min(1, pet.jumpH / 60);
+      const shadowScale = (1 - jumpRatio * 0.52) * (pet.state === 'nap' ? 1.12 : 1);
+      const shadowOpacity = 0.9 * (1 - jumpRatio * 0.72);
+
       pet.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${pet.visualRot.toFixed(1)}deg)`;
       pet.el.style.setProperty('--pet-inv-rot', `${(-pet.visualRot).toFixed(1)}deg`);
+      pet.shadow.style.transform = `translateX(-50%) scaleX(${shadowScale.toFixed(3)})`;
+      pet.shadow.style.opacity = shadowOpacity.toFixed(2);
+      pet.jumper.style.transform = `translate3d(0, ${(-pet.jumpH).toFixed(1)}px, 0)`;
       pet.inner.style.transform = `scaleX(${pet.dir}) rotate(${pet.flipAngle.toFixed(1)}deg) skewX(${skew}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
     }
 
@@ -2594,12 +3025,13 @@ details.settings[open] summary {
           const b = pets[j];
           if (a.edge !== b.edge) continue;
           if (a.greetCooldown > 0 || b.greetCooldown > 0) continue;
-          if (Math.abs(a.t - b.t) < currentSize * 1.1) {
-            a.greetCooldown = 6;
-            b.greetCooldown = 6;
+          if (Math.abs(a.t - b.t) < currentSize * 1.15) {
+            a.greetCooldown = 6.5;
+            b.greetCooldown = 6.5;
             const greet = pick(['♥', 'Hi!', '♪']);
             showEmote(a, greet);
             showEmote(b, greet);
+            spawnBurst(a, ['♥', '✦'], ['#ff7b89', '#f6b92b']);
             if (a.t <= b.t) {
               a.dir = -1;
               b.dir = 1;
@@ -2607,8 +3039,8 @@ details.settings[open] summary {
               a.dir = 1;
               b.dir = -1;
             }
-            if (a.state === 'walk' || a.state === 'dash') startHop(a, false);
-            if (b.state === 'walk' || b.state === 'dash') startHop(b, false);
+            if (a.state === 'walk' || a.state === 'dash' || a.state === 'nap') startHop(a, false);
+            if (b.state === 'walk' || b.state === 'dash' || b.state === 'nap') startHop(b, false);
           }
         }
       }
@@ -2660,11 +3092,11 @@ details.settings[open] summary {
       activeKey = key;
       stopLoop();
       layer.textContent = '';
+      liveParticles = 0;
       currentSize = computeSize();
       pets = roster.map((kind, i) => createPet(kind, i, roster.length));
 
       if (pets.length) {
-        // 先跑一幀定位，避免閃現到 (0,0)
         for (const pet of pets) updatePet(pet, 0.001, performance.now() / 1000);
         startLoop();
       }
@@ -2685,6 +3117,7 @@ details.settings[open] summary {
         pet.timer = pet.dur;
         setVisualClass(pet);
         showEmote(pet, pick(['♪', '!', '✨']));
+        spawnBurst(pet, ['✦', '♪', '★'], ['#f6b92b', '#21b2c7', '#ff7b89']);
       }
     }
 
