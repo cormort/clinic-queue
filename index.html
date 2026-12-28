@@ -2,266 +2,2819 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<title>診所叫號顯示系統</title>
-<meta name="claude:search" content="診所叫號顯示系統：櫃台控制台按鈕叫號、重叫、過號與指定號碼，候診區螢幕以大字顯示各診間目前號碼，並播放中文語音。白底配深青色，新叫號的診間以黃底閃爍。又稱看診進度、候診叫號、排隊叫號、queue number display。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="診所叫號顯示系統：櫃台控制台按鈕叫號、重叫、過號與補叫、指定號碼與復原，候診區大字顯示各診間看診進度並播放提示音與中文語音。單一 HTML 檔案即可離線使用。">
+<title>診所叫號顯示系統</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b5c6b'/%3E%3Cpath d='M26 14h12v12h12v12H38v12H26V38H14V26h12z' fill='%23ffffff'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#071f25);--ink:light-dark(#0c2126,#eef7f8);--soft:light-dark(#4b6268,#a9c2c7);--line:light-dark(#c9d8db,#28484f);--teal:#00596b;--hot:#ffd23f;--warn:light-dark(#b3261e,#ff9a90)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
-button,input,.btn{font:inherit;min-height:44px;border-radius:8px}
-button,.btn{cursor:pointer;border:1px solid var(--line);background:transparent;color:inherit;padding:8px 14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-button:disabled{opacity:.45;cursor:default}
-input{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
-:focus-visible{outline:3px solid #e0762b;outline-offset:2px}
-header{background:var(--teal);color:#fff;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:14px max(16px,3vw)}
-h1{margin:0;line-height:1.15;overflow-wrap:anywhere}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+:root {
+  color-scheme: light dark;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", system-ui, -apple-system, sans-serif;
+
+  /* Surfaces & ink */
+  --bg: light-dark(#eef3f5, #07161b);
+  --surface: light-dark(#ffffff, #0e2229);
+  --surface-alt: light-dark(#f5f8fa, #142d36);
+  --surface-hover: light-dark(#eaf1f4, #1a3843);
+  --ink: light-dark(#0c2128, #ecf5f7);
+  --soft: light-dark(#4c646c, #9cb8c0);
+  --muted: light-dark(#5f767e, #8daab3);
+  --line: light-dark(#d4e1e5, #1f3d47);
+  --line-strong: light-dark(#b4c8cf, #2f5460);
+
+  /* Brand & semantic */
+  --teal: #0b5c6b;
+  --teal-dark: #074450;
+  --teal-soft: light-dark(#e2f2f5, #113a45);
+  --teal-ink: light-dark(#094c59, #7be0ef);
+  --header-bg: light-dark(#094b58, #062b33);
+  --header-ink: #ffffff;
+
+  /* Calling highlight */
+  --hot-bg: light-dark(#ffe066, #f5c842);
+  --hot-surface: light-dark(#fff3bd, #4a3a08);
+  --hot-ink: #171200;
+  --hot-accent: #a65d00;
+  --hot-ring: rgba(235, 168, 0, 0.45);
+
+  /* Warning & status */
+  --warn: light-dark(#c02d25, #ff8b82);
+  --warn-bg: light-dark(#fdeceb, #3f1817);
+  --warn-line: light-dark(#f2b8b5, #7d312d);
+  --ok: light-dark(#157347, #5cd69a);
+  --ok-bg: light-dark(#e6f6ee, #113324);
+
+  /* Elevation & shape */
+  --shadow-sm: light-dark(0 1px 2px rgba(9, 43, 52, 0.06), 0 1px 3px rgba(0, 0, 0, 0.35));
+  --shadow-md: light-dark(0 6px 18px rgba(9, 43, 52, 0.08), 0 8px 24px rgba(0, 0, 0, 0.45));
+  --shadow-hot: 0 0 0 3px var(--hot-accent), 0 12px 30px rgba(166, 93, 0, 0.25);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --focus: #e0762b;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visually hidden for screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Base controls */
+button, input, select, .btn {
+  font: inherit;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+}
+
+button, .btn {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px 14px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 500;
+  transition: background-color .15s ease, border-color .15s ease, transform .08s ease, box-shadow .15s ease;
+  user-select: none;
+}
+
+button:hover:not(:disabled), .btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+
+button:active:not(:disabled), .btn:active {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+input, select {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px 12px;
+  width: 100%;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+input:focus, select:focus {
+  border-color: var(--teal);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Shared header */
+.topbar {
+  background: var(--header-bg);
+  color: var(--header-ink);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px max(16px, 2.5vw);
+  box-shadow: var(--shadow-sm);
+}
+
+.topbar h1 {
+  margin: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.topbar button, .topbar .btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 6px 12px;
+}
+
+.topbar button:hover:not(:disabled), .topbar .btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.48);
+}
+
+.topbar .btn-accent {
+  background: #ffffff;
+  color: var(--teal-dark);
+  border-color: #ffffff;
+  font-weight: 700;
+}
+
+.topbar .btn-accent:hover {
+  background: #eaf5f7;
+  border-color: #eaf5f7;
+}
+
+/* ==================== CONTROL VIEW ==================== */
+#control {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+#control .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#control .topbar h1 {
+  font-size: 20px;
+}
+
+.badge-role {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #e6f7fa;
+  letter-spacing: 0.04em;
+}
+
+#control main {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 18px max(16px, 2.5vw) 56px;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+/* Global toolbar */
+.toolbar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.seg {
+  display: inline-flex;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 2px;
+}
+
+.seg button {
+  border: 0;
+  background: transparent;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 14px;
+  color: var(--soft);
+  border-radius: 6px;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--teal-ink);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-danger {
+  color: var(--warn);
+  border-color: var(--warn-line);
+  background: var(--surface);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+}
+
+.btn-danger.armed {
+  background: var(--warn);
+  border-color: var(--warn);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.count-pill {
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status banner */
+#msg {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  color: var(--warn);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#msg:empty { display: none; }
+
+#msg.info {
+  background: var(--teal-soft);
+  border-color: var(--line);
+  color: var(--teal-ink);
+}
+
+/* Desk grid */
+#desk {
+  display: grid;
+  grid-template-columns: repeat(var(--desk-cols, 2), minmax(0, 1fr));
+  gap: 16px;
+}
+
+.room-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+.room-card.is-hot {
+  border-color: var(--hot-accent);
+  box-shadow: 0 0 0 2px var(--hot-ring), var(--shadow-md);
+}
+
+.room-card.is-paused {
+  opacity: 0.78;
+}
+
+.room-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+}
+
+.room-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.room-doc {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--soft);
+  margin-top: 2px;
+}
+
+.room-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.tag-hot {
+  background: var(--hot-bg);
+  color: var(--hot-ink);
+}
+
+.tag-late {
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+}
+
+.tag-paused {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.btn-icon {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 6px;
+  color: var(--soft);
+}
+
+/* Number stage in console */
+.num-stage {
+  background: var(--surface-alt);
+  border-radius: var(--radius-md);
+  padding: 14px 12px 12px;
+  text-align: center;
+  transition: background-color .2s ease;
+}
+
+.room-card.is-hot .num-stage {
+  background: var(--hot-surface);
+}
+
+.desk-num {
+  font-size: 80px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.desk-num.is-idle {
+  color: var(--muted);
+}
+
+.desk-num.pop {
+  animation: num-pop .28s ease-out;
+}
+
+@keyframes num-pop {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.num-sub {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--soft);
+  min-height: 20px;
+}
+
+/* Primary & secondary actions */
+.btn-next {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 700;
+  min-height: 58px;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-next:hover:not(:disabled) {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+}
+
+.btn-next .next-hint {
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.action-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.jump {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.jump input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Late queue section */
+.late-box {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.late-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--soft);
+}
+
+.late-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 36px;
+  align-items: center;
+}
+
+.late-empty {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.late-chip {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+
+.late-chip button {
+  border: 0;
+  border-radius: 0;
+  min-height: 36px;
+  background: transparent;
+}
+
+.late-chip .late-call {
+  padding: 4px 10px 4px 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--teal-ink);
+}
+
+.late-chip .late-call:hover {
+  background: var(--teal-soft);
+}
+
+.late-chip .late-rm {
+  padding: 4px 8px;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.late-chip .late-rm:hover {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+/* Settings panel */
+details.settings {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+details.settings summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 16px 20px;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+details.settings summary::-webkit-details-marker { display: none; }
+
+details.settings summary::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid var(--soft);
+  border-bottom: 2px solid var(--soft);
+  transform: rotate(45deg);
+  transition: transform .18s ease;
+}
+
+details.settings[open] summary::after {
+  transform: rotate(225deg);
+}
+
+details.settings[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-body {
+  padding: 20px;
+  display: grid;
+  gap: 20px;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.field-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-subtitle {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--soft);
+}
+
+.room-edit-list {
+  display: grid;
+  gap: 8px;
+}
+
+.room-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.room-edit .edit-actions {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.room-edit .edit-actions button {
+  padding: 6px 10px;
+}
+
+.shortcuts-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ==================== DISPLAY VIEW (TV) ==================== */
+#display {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--bg);
+}
+
+#display .topbar {
+  padding: 14px max(20px, 3vw);
+}
+
+#display .topbar h1 {
+  font-size: clamp(22px, 3.2vw, 54px);
+}
+
+.clock-box {
+  text-align: right;
+  line-height: 1.15;
+}
+
+#clock-date {
+  font-size: clamp(13px, 1.3vw, 22px);
+  opacity: 0.85;
+  font-weight: 500;
+}
+
+#clock {
+  font-size: clamp(22px, 3vw, 50px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  grid-auto-rows: minmax(210px, 1fr);
+  gap: clamp(12px, 1.8vmin, 24px);
+  padding: clamp(12px, 2vmin, 26px);
+  overflow: auto;
+}
+
+.tv-card {
+  container-type: size;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: clamp(14px, 2vmin, 24px);
+  box-shadow: var(--shadow-md);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+
+.tv-card.hot {
+  background: var(--hot-bg);
+  border-color: var(--hot-accent);
+  color: var(--hot-ink);
+  box-shadow: var(--shadow-hot);
+  animation: card-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes card-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--hot-accent), 0 10px 28px rgba(166, 93, 0, 0.24); }
+  50% { box-shadow: 0 0 0 8px var(--hot-ring), 0 14px 36px rgba(166, 93, 0, 0.36); }
+}
+
+.tv-card.paused {
+  opacity: 0.68;
+}
+
+.tv-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: clamp(10px, 3cqh, 24px) clamp(14px, 4cqw, 28px);
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--line);
+}
+
+.tv-card.hot .tv-head {
+  background: rgba(0, 0, 0, 0.08);
+  border-bottom-color: rgba(0, 0, 0, 0.14);
+}
+
+.tv-room-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.tv-head h2 {
+  margin: 0;
+  font-size: clamp(20px, min(7.2cqw, 10.5cqh), 64px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.tv-doc {
+  font-size: clamp(15px, min(4.8cqw, 7.2cqh), 42px);
+  font-weight: 500;
+  color: var(--soft);
+}
+
+.tv-card.hot .tv-doc {
+  color: rgba(23, 18, 0, 0.78);
+}
+
+.tv-status {
+  font-size: clamp(13px, min(4cqw, 6cqh), 30px);
+  font-weight: 800;
+  padding: 0.18em 0.65em;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tv-status.calling {
+  background: var(--hot-ink);
+  color: var(--hot-bg);
+  animation: badge-soft 1.4s ease-in-out infinite;
+}
+
+@keyframes badge-soft {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.tv-status.late-call {
+  background: var(--teal);
+  color: #ffffff;
+}
+
+.tv-card.hot .tv-status.late-call {
+  background: var(--hot-ink);
+  color: var(--hot-bg);
+}
+
+.tv-status.paused {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.tv-main {
+  display: grid;
+  place-items: center;
+  padding: 2cqh 3cqw;
+}
+
+.tv-num {
+  font-weight: 900;
+  line-height: 0.95;
+  font-size: min(46cqw, 56cqh);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tv-num.idle {
+  font-size: min(10cqw, 18cqh);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.tv-card.hot .tv-num.idle {
+  color: var(--hot-ink);
+}
+
+.tv-late {
+  padding: clamp(8px, 2.4cqh, 18px) clamp(14px, 4cqw, 28px);
+  border-top: 1px solid var(--line);
+  background: var(--surface-alt);
+  min-height: clamp(40px, 12cqh, 76px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  font-size: clamp(14px, min(4.6cqw, 6.8cqh), 36px);
+}
+
+.tv-card.hot .tv-late {
+  background: rgba(0, 0, 0, 0.06);
+  border-top-color: rgba(0, 0, 0, 0.14);
+}
+
+.tv-late-label {
+  font-weight: 700;
+  color: var(--soft);
+}
+
+.tv-card.hot .tv-late-label {
+  color: rgba(23, 18, 0, 0.8);
+}
+
+.tv-late-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.tv-late-pill {
+  display: inline-block;
+  padding: 0.05em 0.48em;
+  border-radius: 0.3em;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.tv-card.hot .tv-late-pill {
+  background: rgba(255, 255, 255, 0.65);
+  border-color: rgba(23, 18, 0, 0.25);
+  color: var(--hot-ink);
+}
+
+.tv-late-none {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+#display footer {
+  background: var(--header-bg);
+  color: var(--header-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px max(20px, 3vw);
+  font-size: clamp(16px, 2.2vw, 36px);
+  font-weight: 600;
+  text-align: center;
+}
+
+#display footer[hidden] { display: none; }
+
+/* Responsive & fullscreen */
+@media (max-width: 1024px) {
+  #desk {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .room-edit {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .room-edit .edit-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 660px) {
+  #desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #board {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .desk-num {
+    font-size: 68px;
+  }
+}
+
+:fullscreen #display .tv-controls {
+  display: none;
+}
+
+@media (display-mode: fullscreen) {
+  #display .tv-controls {
+    display: none;
+  }
+}
+
+/* ==================== EDGE SCREEN PETS ==================== */
+#pet-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  overflow: hidden;
+}
+
+.edge-pet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  will-change: transform;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 3px 5px rgba(7, 22, 27, 0.24));
+}
+
+.pet-inner {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 88%;
+  will-change: transform;
+}
+
+.pet-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Subtle organic micro-animations */
+.pet-tail {
+  transform-origin: 14px 44px;
+  animation: pet-tail-wag 1.4s ease-in-out infinite;
+}
+
+@keyframes pet-tail-wag {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(14deg); }
+}
+
+.edge-pet.is-walking .pet-leg-a {
+  transform-origin: 24px 52px;
+  animation: pet-step-a 0.34s ease-in-out infinite;
+}
+
+.edge-pet.is-walking .pet-leg-b {
+  transform-origin: 42px 52px;
+  animation: pet-step-b 0.34s ease-in-out infinite;
+}
+
+.edge-pet.is-dashing .pet-leg-a {
+  transform-origin: 24px 52px;
+  animation: pet-step-a 0.16s ease-in-out infinite;
+}
+
+.edge-pet.is-dashing .pet-leg-b {
+  transform-origin: 42px 52px;
+  animation: pet-step-b 0.16s ease-in-out infinite;
+}
+
+@keyframes pet-step-a {
+  0%, 100% { transform: translateY(0) rotate(-14deg); }
+  50% { transform: translateY(-2.5px) rotate(14deg); }
+}
+
+@keyframes pet-step-b {
+  0%, 100% { transform: translateY(-2.5px) rotate(14deg); }
+  50% { transform: translateY(0) rotate(-14deg); }
+}
+
+.pet-eyes {
+  transform-origin: 36px 32px;
+  animation: pet-blink 4.2s ease-in-out infinite;
+}
+
+@keyframes pet-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+.pet-emote {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--teal-ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.pet-emote.show {
+  animation: emote-float 1.35s ease-out forwards;
+}
+
+@keyframes emote-float {
+  0% { opacity: 0; transform: translate(-50%, 4px) rotate(var(--pet-inv-rot, 0deg)) scale(0.7); }
+  20% { opacity: 1; transform: translate(-50%, -6px) rotate(var(--pet-inv-rot, 0deg)) scale(1); }
+  80% { opacity: 1; transform: translate(-50%, -14px) rotate(var(--pet-inv-rot, 0deg)) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -20px) rotate(var(--pet-inv-rot, 0deg)) scale(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  #pet-layer {
+    display: none !important;
+  }
+}
 </style>
 </head>
 <body>
 
-<style>
-#control h1{font-size:24px}
-#control header .btn{border-color:#ffffff80}
-#control main{max-width:1240px;margin:auto;padding:20px 16px 48px}
-#desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-#desk section{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;align-content:start}
-#desk h2{margin:0;font-size:18px;overflow-wrap:anywhere}#desk h2 small{font-weight:400;color:var(--soft);font-size:15px;margin-left:6px}
-#desk .num{font-size:88px;font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
-#desk .next{background:var(--teal);border-color:var(--teal);color:#fff;font-size:20px;font-weight:700;min-height:64px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.jump{display:grid;grid-template-columns:1fr auto;gap:8px}
-.late{color:var(--soft);font-size:15px}
-.late button{font-weight:700;color:var(--ink)}
-.tools{margin:16px 0}
-.check{display:inline-flex;gap:8px;align-items:center;min-height:44px}.check input{width:20px;min-height:20px;height:20px}
-#msg{color:var(--warn);margin:0}
-details{border-top:1px solid var(--line);margin-top:24px;padding-top:8px}
-summary{cursor:pointer;font-weight:700;padding:10px 0}
-details label{display:block;margin-bottom:12px}
-.edit{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
-</style>
+<div id="sr-announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ==================== 控制台 VIEW ==================== -->
 <div id="control">
-  <header>
-    <h1>叫號控制台</h1>
-    <div class="row"><a class="btn" href="#display">切換到顯示畫面</a><a class="btn" href="#display" target="_blank">在新視窗開啟</a></div>
-  </header>
-  <main>
-    <div id="desk"></div>
-    <div class="row tools">
-      <button id="undo">復原上一步</button>
-      <button id="reset">全部歸零</button>
-      <label class="check"><input type="checkbox" id="voice">語音叫號</label>
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="ctrl-clinic">範例診所</h1>
+      <span class="badge-role">叫號控制台</span>
     </div>
+    <div class="row">
+      <button id="theme-ctrl" type="button" title="切換顯示主題">主題：自動</button>
+      <a class="btn" href="#display">切換到顯示畫面</a>
+      <button id="open-tv" type="button" class="btn-accent">開啟電視視窗</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar" aria-label="全域操作與語音設定">
+      <div class="toolbar-group">
+        <button id="undo" type="button" disabled>
+          復原上一步 <span id="undo-count" class="count-pill" hidden>0</span>
+        </button>
+        <button id="reset" type="button" class="btn-danger">全部歸零</button>
+      </div>
+
+      <div class="toolbar-group">
+        <div class="seg" role="group" aria-label="叫號音效模式">
+          <button type="button" data-sound="voice" aria-pressed="true">提示音＋語音</button>
+          <button type="button" data-sound="chime" aria-pressed="false">僅提示音</button>
+          <button type="button" data-sound="mute" aria-pressed="false">靜音</button>
+        </div>
+        <button id="test-sound" type="button">測試音效</button>
+      </div>
+    </section>
+
     <p id="msg" role="status"></p>
-    <details>
+
+    <div id="desk" aria-label="各診間叫號控制"></div>
+
+    <details class="settings" id="settings-panel">
       <summary>診所與診間設定</summary>
-      <label>診所名稱<input id="clinic" maxlength="30"></label>
-      <label>候診區公告<input id="notice" maxlength="80"></label>
-      <div id="rooms"></div>
-      <button id="add">新增診間</button>
+      <div class="settings-body">
+        <div class="settings-grid">
+          <label class="field">
+            <span class="field-label">診所名稱 <span class="field-count" id="clinic-count">0/30</span></span>
+            <input id="clinic" maxlength="30" placeholder="例如：仁愛家庭醫學科診所">
+          </label>
+          <label class="field">
+            <span class="field-label">候診區公告 <span class="field-count" id="notice-count">0/80</span></span>
+            <input id="notice" maxlength="80" placeholder="留白則不顯示底部公告欄">
+          </label>
+        </div>
+
+        <div class="settings-grid">
+          <label class="field">
+            <span class="field-label">語音播報次數</span>
+            <select id="voice-repeat">
+              <option value="2">播報 2 次（建議）</option>
+              <option value="1">播報 1 次</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">語音速度</span>
+            <select id="voice-rate">
+              <option value="0.8">較慢（清晰）</option>
+              <option value="0.9">標準（建議）</option>
+              <option value="1.05">稍快</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="settings-grid">
+          <label class="field">
+            <span class="field-label">螢幕邊框小夥伴（候診解悶）</span>
+            <select id="pet-mode">
+              <option value="duo">雙角色（小橘貓＋小藥丸）</option>
+              <option value="trio">三角色（加小青蛙）</option>
+              <option value="cat">只有小橘貓</option>
+              <option value="pill">只有小藥丸</option>
+              <option value="off">關閉</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">小夥伴顯示範圍</span>
+            <select id="pet-scope">
+              <option value="all">控制台與候診顯示畫面</option>
+              <option value="display">僅候診顯示畫面（電視）</option>
+            </select>
+          </label>
+        </div>
+
+        <div>
+          <p class="settings-subtitle">診間與醫師（最多 6 個診間）</p>
+          <div id="rooms" class="room-edit-list"></div>
+          <div class="row" style="margin-top: 10px;">
+            <button id="add" type="button">＋ 新增診間</button>
+          </div>
+        </div>
+
+        <p class="shortcuts-note">提示：控制台與顯示畫面須在同一台電腦的同一個瀏覽器開啟；按 Ctrl+Z（Mac 為 Cmd+Z）可快速復原上一步叫號。</p>
+      </div>
     </details>
   </main>
 </div>
 
-<style>
-#display{height:100%;display:grid;grid-template-rows:auto 1fr auto}
-#display h1{font-size:clamp(24px,3.6vw,64px)}
-#clock{font-size:clamp(20px,3vw,52px);font-weight:700;font-variant-numeric:tabular-nums}
-#display header button,#display header .btn{border-color:#ffffff80;font-size:14px}
-#board{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(180px,1fr);overflow:auto}
-#board section{container-type:size;border:1px solid var(--line);display:grid;grid-template-rows:auto 1fr auto;text-align:center;padding:2vmin}
-#board h2{margin:0;font-size:clamp(20px,min(8cqw,11cqh),72px);line-height:1.2}
-#board h2 span{font-weight:400;margin-left:.4em}
-#board .num{align-self:center;font-weight:900;line-height:1;font-size:min(48cqw,56cqh);font-variant-numeric:tabular-nums}
-#board .idle{font-size:min(11cqw,20cqh);font-weight:400;color:var(--soft)}
-#board p{margin:0;font-size:clamp(15px,min(5cqw,7cqh),40px);min-height:1.5em;overflow-wrap:anywhere}
-#board .hot{background:var(--hot);color:#0c2126}
-#board .hot .num{animation:blink 1s steps(2,jump-none) infinite}
-@keyframes blink{from{opacity:1}to{opacity:.25}}
-#display footer{background:var(--teal);color:#fff;text-align:center;padding:12px 16px;font-size:clamp(16px,2.2vw,38px)}
-#display footer:empty{display:none}
-@media(max-width:600px){#board{grid-template-columns:minmax(0,1fr)}}
-@media(display-mode:fullscreen){#display .row{display:none}}
-</style>
+<!-- ==================== 候診顯示 VIEW ==================== -->
 <div id="display" hidden>
-  <header>
-    <h1 id="dname"></h1>
-    <div class="row"><button id="full">全螢幕</button><a class="btn" href="#control">返回控制台</a></div>
-    <div id="clock"></div>
+  <header class="topbar">
+    <h1 id="dname">範例診所</h1>
+    <div class="row tv-controls">
+      <button id="pet-tv" type="button" title="切換螢幕邊框小夥伴">小夥伴：雙角色</button>
+      <button id="theme-tv" type="button" title="切換顯示主題">主題：自動</button>
+      <button id="full" type="button">全螢幕</button>
+      <a class="btn" href="#control">返回控制台</a>
+    </div>
+    <div class="clock-box" aria-label="目前時間">
+      <div id="clock-date"></div>
+      <div id="clock"></div>
+    </div>
   </header>
-  <div id="board" aria-live="polite"></div>
-  <footer id="dnotice"></footer>
+
+  <main id="board" aria-label="各診間看診進度"></main>
+
+  <footer id="dnotice-wrap">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+    <span id="dnotice"></span>
+  </footer>
 </div>
 
+<div id="pet-layer" aria-hidden="true"></div>
+
 <script>
-{
-const KEY = 'clinic-queue-v1', HOT_MS = 12000, MAX_ROOMS = 6;
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-// seq：依序叫到幾號；now：畫面顯示的號碼（補叫過號時兩者不同）
-const newRoom = (id, name, doctor = '') => ({id, name, doctor, seq: 0, now: 0, late: []});
-let S = {clinic: '範例診所', notice: '過號請向櫃台報到，將為您安排看診。', voice: true, call: null, undo: [],
-  rooms: [newRoom(1, '第一診間', '王醫師'), newRoom(2, '第二診間', '林醫師')]};
-const say = t => $('msg').textContent = t;
+(() => {
+  'use strict';
 
-function load() {
-  try { S = JSON.parse(localStorage.getItem(KEY)) || S; } catch {}
-}
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch { say('瀏覽器無法儲存資料，另一個視窗不會同步。'); }
-  render();
-}
+  const STORAGE_KEY = 'clinic-queue-v1';
+  const CHANNEL_NAME = 'clinic-queue-sync-v1';
+  const HOT_MS = 12000;
+  const MAX_ROOMS = 6;
+  const MAX_NUM = 999;
+  const MAX_UNDO = 30;
+  const CN_NUMS = '一二三四五六七八九';
+  const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+  const THEMES = ['auto', 'light', 'dark'];
+  const THEME_LABELS = { auto: '主題：自動', light: '主題：淺色', dark: '主題：深色' };
+  const PET_MODES = ['duo', 'trio', 'cat', 'pill', 'off'];
+  const PET_LABELS = {
+    duo: '小夥伴：雙角色',
+    trio: '小夥伴：三角色',
+    cat: '小夥伴：小橘貓',
+    pill: '小夥伴：小藥丸',
+    off: '小夥伴：關閉'
+  };
+  const PET_SCOPES = ['all', 'display'];
 
-/* ---------- 叫號 ---------- */
-function act(id, kind, n) {
-  load(); say('');
-  const r = S.rooms.find(r => r.id === id);
-  if (!r) return render();
-  if (kind !== 'again') S.undo = [...S.undo, {id, seq: r.seq, now: r.now, late: [...r.late]}].slice(-30);
-  if (kind === 'skip') r.late.push(r.now);
-  if (kind === 'next' || kind === 'skip') r.now = ++r.seq;
-  if (kind === 'jump') r.now = r.seq = n;
-  if (kind === 'late') r.now = n;
-  r.late = r.late.filter(x => x !== r.now);
-  S.call = {id, t: Date.now()};
-  save();
-  announce(r);
-}
-let audio;
-function announce(r) {
-  if (!S.voice) return;
-  try {
-    audio ??= new AudioContext();
-    audio.resume();
-    [[880, 0], [660, .35]].forEach(([f, at]) => {
-      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
-      o.frequency.value = f; o.connect(g).connect(audio.destination);
-      g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .6);
-      o.start(t); o.stop(t + .6);
-    });
-  } catch {}
-  if (!window.speechSynthesis) return say('此瀏覽器不支援語音，僅播放提示音。');
-  const text = `來賓 ${r.now} 號，請到${r.name}。`;
-  setTimeout(() => {
-    const vs = speechSynthesis.getVoices(), u = new SpeechSynthesisUtterance(text + text);
-    const v = vs.find(v => /^zh[-_]TW/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang));
-    if (vs.length && !v) say('這台裝置沒有中文語音，請在系統設定安裝。');
-    if (v) u.voice = v;
-    u.lang = 'zh-TW'; u.rate = .9;
-    speechSynthesis.speak(u);
-  }, 900);
-}
+  const $ = id => document.getElementById(id);
 
-/* ---------- 畫面 ---------- */
-const drawn = {};
-function put(id, html) { if (drawn[id] !== html) $(id).innerHTML = drawn[id] = html; }
+  const newRoom = (id, name, doctor = '') => ({
+    id,
+    name,
+    doctor,
+    seq: 0,
+    now: 0,
+    late: [],
+    paused: false,
+    isLateCall: false
+  });
 
-function render() {
-  const show = location.hash === '#display';
-  $('display').hidden = !show; $('control').hidden = show;
-  if (show) {
-    const n = S.rooms.length, d = new Date();
-    $('dname').textContent = S.clinic;
-    $('dnotice').textContent = S.notice;
-    $('clock').textContent = d.toLocaleTimeString('zh-TW', {hour: '2-digit', minute: '2-digit', hour12: false});
-    $('board').style.setProperty('--cols', n <= 3 ? n : Math.ceil(n / 2));
-    put('board', S.rooms.map(r => {
-      const hot = S.call?.id === r.id && Date.now() - S.call.t < HOT_MS;
-      return `<section class="${hot ? 'hot' : ''}"><h2>${esc(r.name)}<span>${esc(r.doctor)}</span></h2>
-        ${r.now ? `<div class="num">${r.now}</div>` : '<div class="num idle">尚未叫號</div>'}
-        <p>${r.late.length ? '過號：' + r.late.join('、') : ''}</p></section>`;
-    }).join(''));
-    return;
+  const defaultState = () => ({
+    clinic: '範例診所',
+    notice: '過號請向櫃台報到，將為您安排看診。',
+    voice: true,        // 保留 v1 欄位供向下相容
+    soundMode: 'voice', // 'voice' | 'chime' | 'mute'
+    voiceRepeat: 2,
+    voiceRate: 0.9,
+    theme: 'auto',      // 'auto' | 'light' | 'dark'
+    petMode: 'duo',     // 'duo' | 'trio' | 'cat' | 'pill' | 'off'
+    petScope: 'all',    // 'all' | 'display'
+    call: null,         // { id, t }
+    undo: [],
+    rooms: [
+      newRoom(1, '第一診間', '王醫師'),
+      newRoom(2, '第二診間', '林醫師')
+    ]
+  });
+
+  function clampInt(val, min, max, fallback) {
+    const n = Number(val);
+    return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
   }
-  // 保留尚未送出的指定號碼
-  const typed = Object.fromEntries([...document.querySelectorAll('.jump input')].map(i => [i.id, i.value]));
-  put('desk', S.rooms.map(r => `<section data-id="${r.id}">
-    <h2>${esc(r.name)}<small>${esc(r.doctor)}</small></h2>
-    <div class="num">${r.now || '–'}</div>
-    <button class="next" data-do="next">叫下一號（${r.seq + 1}）</button>
-    <div class="two"><button data-do="again" ${r.now ? '' : 'disabled'}>重叫</button>
-    <button data-do="skip" ${r.now ? '' : 'disabled'}>過號，叫下一號</button></div>
-    <form class="jump"><input id="jump${r.id}" type="number" min="1" max="999" required inputmode="numeric" placeholder="指定號碼" aria-label="${esc(r.name)}指定號碼"><button>叫此號</button></form>
-    <div class="late row">${r.late.length ? '過號補叫' + r.late.map(n => `<button data-do="late" data-n="${n}">${n}</button>`).join('') : '目前沒有過號'}</div>
-  </section>`).join(''));
-  for (const k in typed) if ($(k)) $(k).value = typed[k];
-  $('undo').disabled = !S.undo.length;
-  $('voice').checked = S.voice;
-}
-function renderSettings() {
-  $('clinic').value = S.clinic; $('notice').value = S.notice;
-  $('rooms').innerHTML = S.rooms.map((r, i) => `<div class="edit" data-id="${r.id}">
-    <input id="name${r.id}" data-f="name" maxlength="12" value="${esc(r.name)}" aria-label="診間 ${i + 1} 名稱">
-    <input id="doc${r.id}" data-f="doctor" maxlength="12" value="${esc(r.doctor)}" placeholder="醫師" aria-label="診間 ${i + 1} 醫師">
-    <button data-del ${S.rooms.length > 1 ? '' : 'disabled'}>移除</button></div>`).join('');
-  $('add').disabled = S.rooms.length >= MAX_ROOMS;
-}
 
-/* ---------- 事件 ---------- */
-$('desk').addEventListener('click', e => {
-  const b = e.target.closest('[data-do]');
-  if (b) act(+b.closest('section').dataset.id, b.dataset.do, +b.dataset.n);
-});
-$('desk').addEventListener('submit', e => {
-  e.preventDefault();
-  const i = e.target.querySelector('input'), n = +i.value;
-  i.value = '';
-  act(+e.target.closest('section').dataset.id, 'jump', n);
-});
-$('undo').onclick = () => {
+  function normalizeRoom(raw, fallbackId) {
+    if (!raw || typeof raw !== 'object') return newRoom(fallbackId, `第${CN_NUMS[fallbackId - 1] || fallbackId}診間`);
+    const id = clampInt(raw.id, 1, 100000, fallbackId);
+    const seq = clampInt(raw.seq, 0, MAX_NUM, 0);
+    const now = clampInt(raw.now, 0, MAX_NUM, 0);
+    const lateRaw = Array.isArray(raw.late) ? raw.late : [];
+    const late = [...new Set(lateRaw.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= MAX_NUM && n !== now))];
+    return {
+      id,
+      name: typeof raw.name === 'string' ? raw.name.slice(0, 12) : `第${id}診間`,
+      doctor: typeof raw.doctor === 'string' ? raw.doctor.slice(0, 12) : '',
+      seq,
+      now,
+      late,
+      paused: Boolean(raw.paused),
+      isLateCall: Boolean(raw.isLateCall) && now > 0
+    };
+  }
+
+  function normalizeState(raw) {
+    const base = defaultState();
+    if (!raw || typeof raw !== 'object') return base;
+
+    const roomsSrc = Array.isArray(raw.rooms) && raw.rooms.length ? raw.rooms.slice(0, MAX_ROOMS) : base.rooms;
+    const usedIds = new Set();
+    const rooms = roomsSrc.map((r, i) => {
+      const norm = normalizeRoom(r, i + 1);
+      while (usedIds.has(norm.id)) norm.id++;
+      usedIds.add(norm.id);
+      return norm;
+    });
+
+    const soundMode = ['voice', 'chime', 'mute'].includes(raw.soundMode)
+      ? raw.soundMode
+      : (raw.voice === false ? 'mute' : 'voice');
+
+    const theme = THEMES.includes(raw.theme) ? raw.theme : 'auto';
+    const petMode = PET_MODES.includes(raw.petMode) ? raw.petMode : 'duo';
+    const petScope = PET_SCOPES.includes(raw.petScope) ? raw.petScope : 'all';
+    const voiceRepeat = raw.voiceRepeat === 1 ? 1 : 2;
+    const voiceRate = [0.8, 0.9, 1.05].includes(Number(raw.voiceRate)) ? Number(raw.voiceRate) : 0.9;
+
+    const call = raw.call && typeof raw.call === 'object' && Number.isFinite(raw.call.t)
+      ? { id: Number(raw.call.id), t: Number(raw.call.t) }
+      : null;
+
+    const undo = Array.isArray(raw.undo) ? raw.undo.slice(-MAX_UNDO).filter(u => u && typeof u === 'object' && usedIds.has(u.id)) : [];
+
+    return {
+      clinic: typeof raw.clinic === 'string' ? raw.clinic.slice(0, 30) : base.clinic,
+      notice: typeof raw.notice === 'string' ? raw.notice.slice(0, 80) : base.notice,
+      voice: soundMode === 'voice',
+      soundMode,
+      voiceRepeat,
+      voiceRate,
+      theme,
+      petMode,
+      petScope,
+      call,
+      undo,
+      rooms
+    };
+  }
+
+  let S = defaultState();
+  let lastSavedJson = '';
+  let tvWindow = null;
+
+  // Cross-tab BroadcastChannel (optional enhancement over storage event)
+  let channel = null;
+  try {
+    if ('BroadcastChannel' in window) {
+      channel = new BroadcastChannel(CHANNEL_NAME);
+      channel.onmessage = () => {
+        if (load()) syncViews();
+      };
+    }
+  } catch {}
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw === null) return false;
+      if (raw === lastSavedJson) return false;
+      S = normalizeState(JSON.parse(raw));
+      lastSavedJson = raw;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function save(notify = true) {
+    S.voice = S.soundMode === 'voice';
+    const json = JSON.stringify(S);
+    lastSavedJson = json;
+    try {
+      localStorage.setItem(STORAGE_KEY, json);
+      if (notify && channel) channel.postMessage({ t: Date.now() });
+    } catch {
+      showMsg('瀏覽器無法儲存資料（可能為私密瀏覽限制），另一個視窗將無法同步。');
+    }
+    syncViews();
+  }
+
+  /* ==================== MESSAGE & ANNOUNCE ==================== */
+  let msgTimer = 0;
+  function showMsg(text, isInfo = false, autoClearMs = 0) {
+    clearTimeout(msgTimer);
+    const el = $('msg');
+    el.textContent = text;
+    el.className = isInfo ? 'info' : '';
+    if (text && autoClearMs > 0) {
+      msgTimer = setTimeout(() => {
+        el.textContent = '';
+        el.className = '';
+      }, autoClearMs);
+    }
+  }
+
+  function announceSR(text) {
+    const el = $('sr-announce');
+    el.textContent = '';
+    requestAnimationFrame(() => { el.textContent = text; });
+  }
+
+  /* ==================== AUDIO & SPEECH ==================== */
+  let audioCtx = null;
+  let speechTimer = 0;
+  let cachedVoices = [];
+
+  function refreshVoices() {
+    if (!window.speechSynthesis) return;
+    cachedVoices = speechSynthesis.getVoices() || [];
+  }
+  if (window.speechSynthesis) {
+    refreshVoices();
+    speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
+  }
+
+  function playChime() {
+    try {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return;
+      audioCtx ??= new AudioCtor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime + 0.02;
+      // 柔和雙音診所提示鈴（E5 -> C5 + 柔和泛音，含淡入避免爆音）
+      const notes = [
+        { freq: 659.25, start: 0, dur: 0.45 },
+        { freq: 523.25, start: 0.28, dur: 0.65 }
+      ];
+
+      for (const { freq, start, dur } of notes) {
+        const t0 = now + start;
+        for (const [mult, amp] of [[1, 0.24], [2, 0.06]]) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * mult, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(amp, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        }
+      }
+    } catch {}
+  }
+
+  function speakQueue(roomName, num, isLateCall = false) {
+    if (S.soundMode === 'mute') return;
+    clearTimeout(speechTimer);
+    window.speechSynthesis?.cancel();
+
+    playChime();
+    if (S.soundMode !== 'voice') return;
+
+    if (!window.speechSynthesis) {
+      showMsg('此瀏覽器不支援語音合成，僅播放提示音。');
+      return;
+    }
+
+    const safeRoom = roomName.trim() || '診間';
+    const prefix = isLateCall ? '過號來賓' : '來賓';
+    const phrase = `${prefix} ${num} 號，請到${safeRoom}。`;
+    const repeat = S.voiceRepeat === 1 ? 1 : 2;
+    const rate = S.voiceRate || 0.9;
+
+    speechTimer = setTimeout(() => {
+      refreshVoices();
+      const voice =
+        cachedVoices.find(v => /^zh[-_]TW/i.test(v.lang)) ||
+        cachedVoices.find(v => /^zh[-_]Hant/i.test(v.lang)) ||
+        cachedVoices.find(v => /^zh/i.test(v.lang));
+
+      if (cachedVoices.length && !voice) {
+        showMsg('這台裝置未安裝中文語音包，請在系統設定新增「中文（台灣）」語音。');
+      }
+
+      for (let i = 0; i < repeat; i++) {
+        const u = new SpeechSynthesisUtterance(phrase);
+        if (voice) u.voice = voice;
+        u.lang = 'zh-TW';
+        u.rate = rate;
+        speechSynthesis.speak(u);
+      }
+    }, 650);
+  }
+
+  /* ==================== QUEUE ACTIONS ==================== */
+  function pushUndo(r) {
+    S.undo = [
+      ...S.undo,
+      {
+        id: r.id,
+        seq: r.seq,
+        now: r.now,
+        late: [...r.late],
+        paused: r.paused,
+        isLateCall: r.isLateCall
+      }
+    ].slice(-MAX_UNDO);
+  }
+
+  function act(id, kind, value) {
+    load();
+    showMsg('');
+    const r = S.rooms.find(room => room.id === id);
+    if (!r) return syncViews();
+
+    if (kind === 'togglePause') {
+      pushUndo(r);
+      r.paused = !r.paused;
+      if (S.call?.id === r.id && r.paused) S.call = null;
+      save();
+      return;
+    }
+
+    if (kind === 'removeLate') {
+      if (!r.late.includes(value)) return;
+      pushUndo(r);
+      r.late = r.late.filter(x => x !== value);
+      save();
+      return;
+    }
+
+    if (kind === 'resetRoom') {
+      if (r.seq === 0 && r.now === 0 && !r.late.length && !r.paused) return;
+      pushUndo(r);
+      r.seq = 0;
+      r.now = 0;
+      r.late = [];
+      r.isLateCall = false;
+      if (S.call?.id === r.id) S.call = null;
+      save();
+      showMsg(`已將「${r.name || '診間'}」號碼歸零。`, true, 2800);
+      return;
+    }
+
+    if (kind === 'again') {
+      if (!r.now) return;
+      r.paused = false;
+      S.call = { id: r.id, t: Date.now() };
+      save();
+      speakQueue(r.name, r.now, r.isLateCall);
+      announceSR(`${r.name} 重叫 ${r.now} 號`);
+      return;
+    }
+
+    if (kind === 'skip') {
+      if (!r.now) return;
+      if (r.seq >= MAX_NUM) {
+        showMsg(`已達最大號碼 ${MAX_NUM}，請先歸零再繼續叫號。`);
+        return;
+      }
+      pushUndo(r);
+      if (!r.late.includes(r.now)) r.late.push(r.now);
+      r.late.sort((a, b) => a - b);
+      r.now = ++r.seq;
+      r.isLateCall = false;
+      r.paused = false;
+      r.late = r.late.filter(x => x !== r.now);
+    } else if (kind === 'next') {
+      if (r.seq >= MAX_NUM) {
+        showMsg(`已達最大號碼 ${MAX_NUM}，請先歸零再繼續叫號。`);
+        return;
+      }
+      pushUndo(r);
+      r.now = ++r.seq;
+      r.isLateCall = false;
+      r.paused = false;
+      r.late = r.late.filter(x => x !== r.now);
+    } else if (kind === 'jump') {
+      if (!Number.isInteger(value) || value < 1 || value > MAX_NUM) {
+        showMsg(`請輸入 1 到 ${MAX_NUM} 之間的整數號碼。`);
+        return;
+      }
+      pushUndo(r);
+      r.now = value;
+      r.seq = value;
+      r.isLateCall = false;
+      r.paused = false;
+      r.late = r.late.filter(x => x !== r.now);
+    } else if (kind === 'late') {
+      if (!Number.isInteger(value) || value < 1 || value > MAX_NUM) return;
+      pushUndo(r);
+      r.now = value;
+      r.isLateCall = true;
+      r.paused = false;
+      r.late = r.late.filter(x => x !== value);
+    } else {
+      return;
+    }
+
+    S.call = { id: r.id, t: Date.now() };
+    save();
+    speakQueue(r.name, r.now, r.isLateCall);
+    announceSR(`${r.name} ${r.isLateCall ? '補叫過號' : '叫號'} ${r.now} 號`);
+  }
+
+  function undoLast() {
+    load();
+    while (S.undo.length) {
+      const snap = S.undo.pop();
+      const target = S.rooms.find(r => r.id === snap.id);
+      if (target) {
+        target.seq = snap.seq;
+        target.now = snap.now;
+        target.late = Array.isArray(snap.late) ? [...snap.late] : [];
+        target.paused = Boolean(snap.paused);
+        target.isLateCall = Boolean(snap.isLateCall);
+        S.call = null;
+        clearTimeout(speechTimer);
+        window.speechSynthesis?.cancel();
+        save();
+        showMsg(`已復原「${target.name || '診間'}」的上一步操作。`, true, 2500);
+        return;
+      }
+    }
+    save();
+  }
+
+  /* ==================== THEME ==================== */
+  function applyTheme() {
+    const root = document.documentElement;
+    if (S.theme === 'auto') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', S.theme);
+    const label = THEME_LABELS[S.theme] || THEME_LABELS.auto;
+    $('theme-ctrl').textContent = label;
+    $('theme-tv').textContent = label;
+  }
+
+  function cycleTheme() {
+    load();
+    const idx = THEMES.indexOf(S.theme);
+    S.theme = THEMES[(idx + 1) % THEMES.length];
+    save();
+  }
+
+  /* ==================== RENDERING (KEYED / IN-PLACE) ==================== */
+  const deskCards = new Map();
+  const tvCards = new Map();
+  const lastRoomNum = new Map();
+
+  function isHot(roomId) {
+    return Boolean(S.call && S.call.id === roomId && Date.now() - S.call.t < HOT_MS);
+  }
+
+  function createDeskCard(r) {
+    const card = document.createElement('section');
+    card.className = 'room-card';
+    card.dataset.id = String(r.id);
+
+    card.innerHTML = `
+      <div class="room-head">
+        <div>
+          <h2 class="room-title"></h2>
+          <span class="room-doc"></span>
+        </div>
+        <div class="room-badges">
+          <span class="tag tag-hot" hidden>叫號中</span>
+          <span class="tag tag-late" hidden>補叫過號</span>
+          <span class="tag tag-paused" hidden>暫停中</span>
+          <button type="button" class="btn-icon" data-do="togglePause" title="暫停或恢復此診間"></button>
+        </div>
+      </div>
+
+      <div class="num-stage">
+        <div class="desk-num">–</div>
+        <div class="num-sub"></div>
+      </div>
+
+      <button type="button" class="btn-next" data-do="next">
+        <span class="next-label">叫下一號</span>
+        <span class="next-hint"></span>
+      </button>
+
+      <div class="action-pair">
+        <button type="button" data-do="again">重叫</button>
+        <button type="button" data-do="skip">過號，叫下一號</button>
+      </div>
+
+      <form class="jump" novalidate>
+        <input type="number" min="1" max="${MAX_NUM}" step="1" required inputmode="numeric" placeholder="輸入指定號碼 (1–${MAX_NUM})">
+        <button type="submit">叫此號</button>
+      </form>
+
+      <div class="late-box">
+        <div class="late-head">
+          <span>過號補叫</span>
+          <span class="late-count"></span>
+        </div>
+        <div class="late-list"></div>
+      </div>
+    `;
+
+    return {
+      el: card,
+      title: card.querySelector('.room-title'),
+      doc: card.querySelector('.room-doc'),
+      tagHot: card.querySelector('.tag-hot'),
+      tagLate: card.querySelector('.tag-late'),
+      tagPaused: card.querySelector('.tag-paused'),
+      pauseBtn: card.querySelector('[data-do="togglePause"]'),
+      num: card.querySelector('.desk-num'),
+      numSub: card.querySelector('.num-sub'),
+      nextBtn: card.querySelector('[data-do="next"]'),
+      nextHint: card.querySelector('.next-hint'),
+      againBtn: card.querySelector('[data-do="again"]'),
+      skipBtn: card.querySelector('[data-do="skip"]'),
+      jumpInput: card.querySelector('.jump input'),
+      lateCount: card.querySelector('.late-count'),
+      lateList: card.querySelector('.late-list'),
+      lastLateKey: null,
+      lastPaused: null
+    };
+  }
+
+  function updateDeskCard(refs, r) {
+    const hot = isHot(r.id);
+    const displayName = r.name.trim() || '未命名診間';
+
+    refs.el.classList.toggle('is-hot', hot);
+    refs.el.classList.toggle('is-paused', r.paused);
+
+    if (refs.title.textContent !== displayName) refs.title.textContent = displayName;
+    if (refs.doc.textContent !== r.doctor) refs.doc.textContent = r.doctor;
+    refs.doc.hidden = !r.doctor;
+
+    refs.tagHot.hidden = !hot;
+    refs.tagLate.hidden = !r.isLateCall;
+    refs.tagPaused.hidden = !r.paused;
+
+    const pauseLabel = r.paused ? '恢復看診' : '暫停看診';
+    if (refs.pauseBtn.getAttribute('aria-label') !== `${displayName}${pauseLabel}`) {
+      refs.pauseBtn.setAttribute('aria-label', `${displayName}${pauseLabel}`);
+      refs.pauseBtn.title = pauseLabel;
+    }
+    if (refs.lastPaused !== r.paused) {
+      refs.lastPaused = r.paused;
+      refs.pauseBtn.innerHTML = r.paused
+        ? '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>'
+        : '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+    }
+
+    const numText = r.now ? String(r.now) : '–';
+    const prevKey = lastRoomNum.get(r.id);
+    const currKey = `${r.now}:${S.call?.id === r.id ? S.call.t : 0}`;
+    if (refs.num.textContent !== numText) refs.num.textContent = numText;
+    refs.num.classList.toggle('is-idle', !r.now);
+    if (prevKey !== undefined && prevKey !== currKey && r.now) {
+      refs.num.classList.remove('pop');
+      void refs.num.offsetWidth;
+      refs.num.classList.add('pop');
+    }
+    lastRoomNum.set(r.id, currKey);
+
+    let subText = '';
+    if (r.paused) subText = '目前暫停看診';
+    else if (r.isLateCall) subText = `目前為過號補叫 · 依序進度：第 ${r.seq} 號`;
+    else if (r.now) subText = `目前看診進度`;
+    else subText = '尚未開始叫號';
+    if (refs.numSub.textContent !== subText) refs.numSub.textContent = subText;
+
+    const nextNum = r.seq + 1;
+    refs.nextBtn.disabled = nextNum > MAX_NUM;
+    refs.nextHint.textContent = nextNum <= MAX_NUM ? `（${nextNum} 號）` : '（已達上限）';
+    refs.againBtn.disabled = !r.now;
+    refs.skipBtn.disabled = !r.now || nextNum > MAX_NUM;
+    refs.jumpInput.setAttribute('aria-label', `${displayName}指定號碼`);
+
+    const lateKey = r.late.join(',');
+    if (refs.lastLateKey !== lateKey) {
+      refs.lastLateKey = lateKey;
+      refs.lateCount.textContent = r.late.length ? `${r.late.length} 人` : '';
+      refs.lateList.textContent = '';
+      if (!r.late.length) {
+        const empty = document.createElement('span');
+        empty.className = 'late-empty';
+        empty.textContent = '目前沒有過號';
+        refs.lateList.appendChild(empty);
+      } else {
+        for (const n of r.late) {
+          const chip = document.createElement('span');
+          chip.className = 'late-chip';
+
+          const callBtn = document.createElement('button');
+          callBtn.type = 'button';
+          callBtn.className = 'late-call';
+          callBtn.dataset.do = 'late';
+          callBtn.dataset.n = String(n);
+          callBtn.textContent = `${n} 號`;
+          callBtn.setAttribute('aria-label', `補叫過號 ${n} 號`);
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'late-rm';
+          rmBtn.dataset.do = 'removeLate';
+          rmBtn.dataset.n = String(n);
+          rmBtn.textContent = '×';
+          rmBtn.title = `移除過號 ${n} 號`;
+          rmBtn.setAttribute('aria-label', `移除過號 ${n} 號`);
+
+          chip.append(callBtn, rmBtn);
+          refs.lateList.appendChild(chip);
+        }
+      }
+    }
+  }
+
+  function renderDesk() {
+    const desk = $('desk');
+    const clinicName = S.clinic.trim() || '診所叫號顯示系統';
+    $('ctrl-clinic').textContent = clinicName;
+    document.title = `叫號控制台 — ${clinicName}`;
+
+    const count = S.rooms.length;
+    const deskCols = count === 1 ? 1 : (count === 2 || count === 4 ? 2 : 3);
+    desk.style.setProperty('--desk-cols', String(deskCols));
+
+    const activeIds = new Set(S.rooms.map(r => r.id));
+    for (const [id, refs] of deskCards) {
+      if (!activeIds.has(id)) {
+        refs.el.remove();
+        deskCards.delete(id);
+        lastRoomNum.delete(id);
+      }
+    }
+
+    S.rooms.forEach((r, idx) => {
+      let refs = deskCards.get(r.id);
+      if (!refs) {
+        refs = createDeskCard(r);
+        deskCards.set(r.id, refs);
+      }
+      updateDeskCard(refs, r);
+      if (desk.children[idx] !== refs.el) {
+        desk.insertBefore(refs.el, desk.children[idx] || null);
+      }
+    });
+
+    $('undo').disabled = !S.undo.length;
+    const undoBadge = $('undo-count');
+    undoBadge.hidden = !S.undo.length;
+    undoBadge.textContent = String(S.undo.length);
+
+    for (const btn of document.querySelectorAll('[data-sound]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.sound === S.soundMode));
+    }
+    $('test-sound').disabled = S.soundMode === 'mute';
+  }
+
+  function createTvCard(r) {
+    const card = document.createElement('section');
+    card.className = 'tv-card';
+    card.dataset.id = String(r.id);
+    card.innerHTML = `
+      <div class="tv-head">
+        <div class="tv-room-info">
+          <h2 class="tv-room-name"></h2>
+          <span class="tv-doc"></span>
+        </div>
+        <span class="tv-status" hidden></span>
+      </div>
+      <div class="tv-main">
+        <div class="tv-num"></div>
+      </div>
+      <div class="tv-late"></div>
+    `;
+    return {
+      el: card,
+      name: card.querySelector('.tv-room-name'),
+      doc: card.querySelector('.tv-doc'),
+      status: card.querySelector('.tv-status'),
+      num: card.querySelector('.tv-num'),
+      late: card.querySelector('.tv-late'),
+      lastLateKey: null
+    };
+  }
+
+  function updateTvCard(refs, r) {
+    const hot = isHot(r.id);
+    const displayName = r.name.trim() || '診間';
+
+    refs.el.classList.toggle('hot', hot);
+    refs.el.classList.toggle('paused', r.paused);
+
+    if (refs.name.textContent !== displayName) refs.name.textContent = displayName;
+    if (refs.doc.textContent !== r.doctor) refs.doc.textContent = r.doctor;
+    refs.doc.hidden = !r.doctor;
+
+    if (r.paused) {
+      refs.status.hidden = false;
+      refs.status.className = 'tv-status paused';
+      refs.status.textContent = '暫停看診';
+    } else if (hot) {
+      refs.status.hidden = false;
+      refs.status.className = 'tv-status calling';
+      refs.status.textContent = r.isLateCall ? '過號請進' : '請進診間';
+    } else if (r.isLateCall) {
+      refs.status.hidden = false;
+      refs.status.className = 'tv-status late-call';
+      refs.status.textContent = '過號補叫';
+    } else {
+      refs.status.hidden = true;
+    }
+
+    if (r.paused && !r.now) {
+      refs.num.className = 'tv-num idle';
+      refs.num.textContent = '暫停看診';
+    } else if (r.now) {
+      refs.num.className = 'tv-num';
+      refs.num.textContent = String(r.now);
+    } else {
+      refs.num.className = 'tv-num idle';
+      refs.num.textContent = '尚未叫號';
+    }
+
+    const lateKey = r.late.join(',');
+    if (refs.lastLateKey !== lateKey) {
+      refs.lastLateKey = lateKey;
+      refs.late.textContent = '';
+      if (!r.late.length) {
+        const none = document.createElement('span');
+        none.className = 'tv-late-none';
+        none.textContent = '目前無過號';
+        refs.late.appendChild(none);
+      } else {
+        const label = document.createElement('span');
+        label.className = 'tv-late-label';
+        label.textContent = '過號：';
+        const wrap = document.createElement('span');
+        wrap.className = 'tv-late-nums';
+        for (const n of r.late) {
+          const pill = document.createElement('span');
+          pill.className = 'tv-late-pill';
+          pill.textContent = String(n);
+          wrap.appendChild(pill);
+        }
+        refs.late.append(label, wrap);
+      }
+    }
+  }
+
+  function updateClock() {
+    const d = new Date();
+    const dateStr = `${d.getMonth() + 1}月${d.getDate()}日（${WEEKDAYS[d.getDay()]}）`;
+    const timeStr = d.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+    if ($('clock-date').textContent !== dateStr) $('clock-date').textContent = dateStr;
+    if ($('clock').textContent !== timeStr) $('clock').textContent = timeStr;
+  }
+
+  function renderDisplay() {
+    const clinicName = S.clinic.trim() || '診所叫號顯示系統';
+    $('dname').textContent = clinicName;
+    document.title = `候診進度 — ${clinicName}`;
+
+    const notice = S.notice.trim();
+    $('dnotice-wrap').hidden = !notice;
+    $('dnotice').textContent = notice;
+
+    updateClock();
+
+    const board = $('board');
+    const count = S.rooms.length;
+    const cols = count <= 3 ? count : Math.ceil(count / 2);
+    board.style.setProperty('--cols', String(cols));
+
+    const activeIds = new Set(S.rooms.map(r => r.id));
+    for (const [id, refs] of tvCards) {
+      if (!activeIds.has(id)) {
+        refs.el.remove();
+        tvCards.delete(id);
+      }
+    }
+
+    S.rooms.forEach((r, idx) => {
+      let refs = tvCards.get(r.id);
+      if (!refs) {
+        refs = createTvCard(r);
+        tvCards.set(r.id, refs);
+      }
+      updateTvCard(refs, r);
+      if (board.children[idx] !== refs.el) {
+        board.insertBefore(refs.el, board.children[idx] || null);
+      }
+    });
+
+    updateFullscreenBtn();
+  }
+
+  function updateCharCounts() {
+    $('clinic-count').textContent = `${$('clinic').value.length}/30`;
+    $('notice-count').textContent = `${$('notice').value.length}/80`;
+  }
+
+  let lastRoomsShape = '';
+  function renderSettings(forceRebuild = false) {
+    if (document.activeElement !== $('clinic')) $('clinic').value = S.clinic;
+    if (document.activeElement !== $('notice')) $('notice').value = S.notice;
+    updateCharCounts();
+
+    $('voice-repeat').value = String(S.voiceRepeat);
+    $('voice-rate').value = String(S.voiceRate);
+    $('pet-mode').value = S.petMode;
+    $('pet-scope').value = S.petScope;
+
+    const shape = S.rooms.map(r => r.id).join(',');
+    const container = $('rooms');
+    if (forceRebuild || shape !== lastRoomsShape) {
+      lastRoomsShape = shape;
+      container.textContent = '';
+      S.rooms.forEach((r, i) => {
+        const row = document.createElement('div');
+        row.className = 'room-edit';
+        row.dataset.id = String(r.id);
+
+        const nameInput = document.createElement('input');
+        nameInput.dataset.f = 'name';
+        nameInput.maxLength = 12;
+        nameInput.value = r.name;
+        nameInput.placeholder = '診間名稱';
+        nameInput.setAttribute('aria-label', `診間 ${i + 1} 名稱`);
+
+        const docInput = document.createElement('input');
+        docInput.dataset.f = 'doctor';
+        docInput.maxLength = 12;
+        docInput.value = r.doctor;
+        docInput.placeholder = '醫師姓名（選填）';
+        docInput.setAttribute('aria-label', `診間 ${i + 1} 醫師`);
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.dataset.move = '-1';
+        upBtn.textContent = '↑';
+        upBtn.title = '上移';
+        upBtn.disabled = i === 0;
+        upBtn.setAttribute('aria-label', `將診間 ${i + 1} 上移`);
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.dataset.move = '1';
+        downBtn.textContent = '↓';
+        downBtn.title = '下移';
+        downBtn.disabled = i === S.rooms.length - 1;
+        downBtn.setAttribute('aria-label', `將診間 ${i + 1} 下移`);
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.dataset.resetRoom = '1';
+        clearBtn.textContent = '歸零';
+        clearBtn.title = '僅歸零此診間號碼';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-danger';
+        delBtn.dataset.del = '1';
+        delBtn.textContent = '移除';
+        delBtn.disabled = S.rooms.length <= 1;
+
+        const actions = document.createElement('div');
+        actions.className = 'edit-actions';
+        actions.append(upBtn, downBtn, clearBtn, delBtn);
+
+        row.append(nameInput, docInput, actions);
+        container.appendChild(row);
+      });
+    } else {
+      // 同步非聚焦欄位（例如其他分頁修改了診間名稱）
+      S.rooms.forEach((r, i) => {
+        const row = container.children[i];
+        if (!row) return;
+        const nameInput = row.querySelector('[data-f="name"]');
+        const docInput = row.querySelector('[data-f="doctor"]');
+        if (nameInput && document.activeElement !== nameInput) nameInput.value = r.name;
+        if (docInput && document.activeElement !== docInput) docInput.value = r.doctor;
+      });
+    }
+
+    $('add').disabled = S.rooms.length >= MAX_ROOMS;
+  }
+
+  function isDisplayView() {
+    return location.hash === '#display';
+  }
+
+  function syncViews() {
+    applyTheme();
+    const showTv = isDisplayView();
+    $('display').hidden = !showTv;
+    $('control').hidden = showTv;
+    $('pet-tv').textContent = PET_LABELS[S.petMode] || PET_LABELS.duo;
+    if (showTv) {
+      renderDisplay();
+    } else {
+      renderDesk();
+      renderSettings();
+    }
+    EdgePetEngine.sync(S.petMode, S.petScope, showTv);
+    EdgePetEngine.onQueueCall(S.call?.t || 0);
+  }
+
+  function updateFullscreenBtn() {
+    const isFs = Boolean(document.fullscreenElement);
+    $('full').textContent = isFs ? '退出全螢幕' : '全螢幕';
+  }
+
+  /* ==================== EVENTS ==================== */
+  $('desk').addEventListener('click', e => {
+    const btn = e.target.closest('[data-do]');
+    if (!btn || btn.disabled) return;
+    const card = btn.closest('.room-card');
+    if (!card) return;
+    act(Number(card.dataset.id), btn.dataset.do, Number(btn.dataset.n));
+  });
+
+  $('desk').addEventListener('submit', e => {
+    e.preventDefault();
+    const form = e.target.closest('.jump');
+    if (!form) return;
+    const input = form.querySelector('input');
+    const raw = input.value.trim();
+    const n = Number(raw);
+    if (!raw || !Number.isInteger(n) || n < 1 || n > MAX_NUM) {
+      showMsg(`請輸入 1 到 ${MAX_NUM} 之間的整數號碼。`);
+      input.focus();
+      return;
+    }
+    input.value = '';
+    const card = form.closest('.room-card');
+    act(Number(card.dataset.id), 'jump', n);
+  });
+
+  $('undo').addEventListener('click', undoLast);
+
+  // 全部歸零：需在 4 秒內二次點擊確認
+  let resetArmTimer = 0;
+  function disarmReset() {
+    clearTimeout(resetArmTimer);
+    resetArmTimer = 0;
+    const btn = $('reset');
+    btn.classList.remove('armed');
+    btn.textContent = '全部歸零';
+  }
+
+  $('reset').addEventListener('click', () => {
+    if (!resetArmTimer) {
+      const btn = $('reset');
+      btn.classList.add('armed');
+      btn.textContent = '再按一次確認全部歸零';
+      resetArmTimer = setTimeout(disarmReset, 4000);
+      return;
+    }
+    disarmReset();
+    load();
+    S.rooms = S.rooms.map(r => newRoom(r.id, r.name, r.doctor));
+    S.undo = [];
+    S.call = null;
+    clearTimeout(speechTimer);
+    window.speechSynthesis?.cancel();
+    save();
+    showMsg('所有診間號碼已全部歸零。', true, 3000);
+  });
+
+  for (const btn of document.querySelectorAll('[data-sound]')) {
+    btn.addEventListener('click', () => {
+      load();
+      S.soundMode = btn.dataset.sound;
+      if (S.soundMode !== 'voice') {
+        clearTimeout(speechTimer);
+        window.speechSynthesis?.cancel();
+      }
+      save();
+    });
+  }
+
+  $('test-sound').addEventListener('click', () => {
+    showMsg('');
+    const first = S.rooms[0];
+    speakQueue(first?.name || '第一診間', first?.now || 1, false);
+  });
+
+  $('theme-ctrl').addEventListener('click', cycleTheme);
+  $('theme-tv').addEventListener('click', cycleTheme);
+
+  $('open-tv').addEventListener('click', () => {
+    const url = location.href.split('#')[0] + '#display';
+    if (tvWindow && !tvWindow.closed) {
+      tvWindow.focus();
+      return;
+    }
+    tvWindow = window.open(url, 'clinic-queue-display');
+    if (!tvWindow) {
+      showMsg('瀏覽器封鎖了彈出視窗，請允許彈出視窗或改按「切換到顯示畫面」。');
+    }
+  });
+
+  for (const field of ['clinic', 'notice']) {
+    $(field).addEventListener('input', e => {
+      load();
+      S[field] = e.target.value;
+      updateCharCounts();
+      save();
+    });
+  }
+
+  $('voice-repeat').addEventListener('change', e => {
+    load();
+    S.voiceRepeat = Number(e.target.value) === 1 ? 1 : 2;
+    save();
+  });
+
+  $('voice-rate').addEventListener('change', e => {
+    load();
+    S.voiceRate = Number(e.target.value) || 0.9;
+    save();
+  });
+
+  $('pet-mode').addEventListener('change', e => {
+    load();
+    S.petMode = PET_MODES.includes(e.target.value) ? e.target.value : 'duo';
+    save();
+  });
+
+  $('pet-scope').addEventListener('change', e => {
+    load();
+    S.petScope = PET_SCOPES.includes(e.target.value) ? e.target.value : 'all';
+    save();
+  });
+
+  $('pet-tv').addEventListener('click', () => {
+    load();
+    const idx = PET_MODES.indexOf(S.petMode);
+    S.petMode = PET_MODES[(idx + 1) % PET_MODES.length];
+    save();
+  });
+
+  /* ==================== EDGE SCREEN PETS ENGINE ==================== */
+  const EdgePetEngine = (() => {
+    const layer = $('pet-layer');
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+
+    const SVGS = {
+      cat: `<svg class="pet-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <path class="pet-tail" d="M15 44 C4 41 4 27 12 24" fill="none" stroke="#e2872c" stroke-width="5.5" stroke-linecap="round"/>
+        <ellipse class="pet-leg-a" cx="23" cy="54" rx="5" ry="6" fill="#e2872c"/>
+        <ellipse class="pet-leg-b" cx="43" cy="54" rx="5" ry="6" fill="#f5a247"/>
+        <rect x="13" y="25" width="38" height="30" rx="15" fill="#f5a247" stroke="#b96417" stroke-width="2"/>
+        <ellipse cx="34" cy="44" rx="12" ry="9" fill="#fff3dc"/>
+        <polygon points="18,29 22,12 31,24" fill="#f5a247" stroke="#b96417" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="21,26 23,16 28,24" fill="#ffb8c2"/>
+        <polygon points="37,24 46,12 49,29" fill="#f5a247" stroke="#b96417" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="40,24 45,16 47,26" fill="#ffb8c2"/>
+        <path d="M31 25 v5 M35 24 v6 M39 25 v5" stroke="#c96f1b" stroke-width="2" stroke-linecap="round"/>
+        <g class="pet-eyes">
+          <circle cx="31" cy="35" r="2.8" fill="#1e2428"/>
+          <circle cx="43" cy="35" r="2.8" fill="#1e2428"/>
+          <circle cx="32" cy="34" r="1" fill="#ffffff"/>
+          <circle cx="44" cy="34" r="1" fill="#ffffff"/>
+        </g>
+        <ellipse cx="26" cy="39" rx="3" ry="1.8" fill="#ff9fb0" opacity="0.75"/>
+        <ellipse cx="47" cy="39" rx="3" ry="1.8" fill="#ff9fb0" opacity="0.75"/>
+        <polygon points="37,37 35,39.5 39,39.5" fill="#e86d82"/>
+        <path d="M34 40.5 q3 3 3 0 q0 3 3 0" fill="none" stroke="#6c3910" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M24 37 h-5 M24 40 h-5 M48 37 h5 M48 40 h5" stroke="#9e591c" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>`,
+
+      pill: `<svg class="pet-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <ellipse class="pet-leg-a" cx="24" cy="55" rx="5.2" ry="5.5" fill="#096f7d"/>
+        <ellipse class="pet-leg-b" cx="40" cy="55" rx="5.2" ry="5.5" fill="#096f7d"/>
+        <rect x="14" y="12" width="36" height="44" rx="18" fill="#ffffff" stroke="#085966" stroke-width="2.2"/>
+        <path d="M14 34 h36 v4 a18 18 0 0 1 -36 0 z" fill="#17a2b8"/>
+        <path d="M14 34 h36" stroke="#085966" stroke-width="1.8"/>
+        <path d="M22 18 a10 10 0 0 1 6 -3" fill="none" stroke="#dff7fa" stroke-width="3" stroke-linecap="round"/>
+        <g class="pet-eyes">
+          <circle cx="27" cy="25" r="2.7" fill="#0c242b"/>
+          <circle cx="39" cy="25" r="2.7" fill="#0c242b"/>
+          <circle cx="28" cy="24" r="1" fill="#ffffff"/>
+          <circle cx="40" cy="24" r="1" fill="#ffffff"/>
+        </g>
+        <ellipse cx="22" cy="29" rx="2.8" ry="1.6" fill="#ff9aa8" opacity="0.8"/>
+        <ellipse cx="44" cy="29" rx="2.8" ry="1.6" fill="#ff9aa8" opacity="0.8"/>
+        <path d="M30 28.5 q3.2 3.4 6.4 0" fill="none" stroke="#0c242b" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M32 39 v8 M28 43 h8" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+      </svg>`,
+
+      frog: `<svg class="pet-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <ellipse class="pet-leg-a" cx="21" cy="54" rx="6.5" ry="4.8" fill="#31964d"/>
+        <ellipse class="pet-leg-b" cx="44" cy="54" rx="6.5" ry="4.8" fill="#31964d"/>
+        <ellipse cx="32" cy="40" rx="21" ry="16" fill="#4cc46e" stroke="#25753b" stroke-width="2.2"/>
+        <ellipse cx="33" cy="46" rx="13" ry="8" fill="#e2fae7"/>
+        <circle cx="23" cy="23" r="8" fill="#4cc46e" stroke="#25753b" stroke-width="2.2"/>
+        <circle cx="41" cy="23" r="8" fill="#4cc46e" stroke="#25753b" stroke-width="2.2"/>
+        <g class="pet-eyes">
+          <circle cx="24" cy="23" r="4.3" fill="#ffffff"/>
+          <circle cx="42" cy="23" r="4.3" fill="#ffffff"/>
+          <circle cx="25.2" cy="23" r="2.3" fill="#132518"/>
+          <circle cx="43.2" cy="23" r="2.3" fill="#132518"/>
+          <circle cx="26" cy="22" r="0.9" fill="#ffffff"/>
+          <circle cx="44" cy="22" r="0.9" fill="#ffffff"/>
+        </g>
+        <ellipse cx="20" cy="36" rx="3.2" ry="1.8" fill="#ff9eb0" opacity="0.8"/>
+        <ellipse cx="45" cy="36" rx="3.2" ry="1.8" fill="#ff9eb0" opacity="0.8"/>
+        <path d="M27 36 q6 5 12 0" fill="none" stroke="#1b542b" stroke-width="2" stroke-linecap="round"/>
+      </svg>`
+    };
+
+    const ROSTER_BY_MODE = {
+      duo: ['cat', 'pill'],
+      trio: ['cat', 'pill', 'frog'],
+      cat: ['cat'],
+      pill: ['pill'],
+      off: []
+    };
+
+    const PERSONALITY = {
+      cat:  { speed: 58, hopProb: 0.24, flipProb: 0.12, idleProb: 0.34, dashProb: 0.16, emotes: ['♪', 'zZ', '♥', '喵~'] },
+      pill: { speed: 68, hopProb: 0.36, flipProb: 0.22, idleProb: 0.20, dashProb: 0.22, emotes: ['✨', '♪', '加油', '♥'] },
+      frog: { speed: 62, hopProb: 0.48, flipProb: 0.20, idleProb: 0.22, dashProb: 0.10, emotes: ['呱♪', '✨', '♥', '跳!'] }
+    };
+
+    let pets = [];
+    let activeKey = '';
+    let rafId = 0;
+    let lastTs = 0;
+    let lastCallTs = -1;
+    let currentSize = 44;
+
+    function rand(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function computeSize() {
+      const dim = Math.min(window.innerWidth, window.innerHeight);
+      return Math.round(Math.max(36, Math.min(48, dim * 0.055)));
+    }
+
+    function edgeLength(edge) {
+      const len = (edge === 0 || edge === 2 ? window.innerWidth : window.innerHeight) - currentSize;
+      return Math.max(40, len);
+    }
+
+    function showEmote(pet, text) {
+      const el = pet.emoteEl;
+      el.textContent = text;
+      el.classList.remove('show');
+      void el.offsetWidth;
+      el.classList.add('show');
+    }
+
+    function createPet(kind, index, total) {
+      const el = document.createElement('div');
+      el.className = 'edge-pet is-walking';
+      el.style.width = `${currentSize}px`;
+      el.style.height = `${currentSize}px`;
+
+      const inner = document.createElement('div');
+      inner.className = 'pet-inner';
+      inner.innerHTML = SVGS[kind];
+
+      const emoteEl = document.createElement('span');
+      emoteEl.className = 'pet-emote';
+
+      el.append(inner, emoteEl);
+      layer.appendChild(el);
+
+      const startEdges = [0, 2, 1];
+      const edge = startEdges[index % startEdges.length];
+      const len = edgeLength(edge);
+      const t = len * ((index + 1) / (total + 1));
+      const dir = index % 2 === 0 ? 1 : -1;
+
+      return {
+        kind,
+        trait: PERSONALITY[kind],
+        el,
+        inner,
+        emoteEl,
+        edge,
+        t,
+        dir,
+        visualRot: -edge * 90,
+        state: 'walk',      // 'walk' | 'hop' | 'flip' | 'dash' | 'idle' | 'celebrate'
+        timer: rand(1.4, 3.2),
+        dur: 1,
+        jumpH: 0,
+        jumpPeak: 42,
+        flipAngle: 0,
+        squashTimer: 0,
+        celebrateLeft: 0,
+        greetCooldown: 2
+      };
+    }
+
+    function setVisualClass(pet) {
+      pet.el.classList.toggle('is-walking', pet.state === 'walk');
+      pet.el.classList.toggle('is-dashing', pet.state === 'dash');
+    }
+
+    function startHop(pet, isFlip = false) {
+      pet.state = isFlip ? 'flip' : 'hop';
+      pet.dur = isFlip ? rand(0.72, 0.86) : rand(0.48, 0.66);
+      pet.timer = pet.dur;
+      pet.jumpPeak = isFlip ? rand(56, 82) : rand(30, 52);
+      pet.flipAngle = 0;
+      if (isFlip) showEmote(pet, '✨');
+      setVisualClass(pet);
+    }
+
+    function chooseNextBehavior(pet) {
+      const r = Math.random();
+      const tr = pet.trait;
+      if (r < tr.hopProb) {
+        startHop(pet, false);
+      } else if (r < tr.hopProb + tr.flipProb) {
+        startHop(pet, true);
+      } else if (r < tr.hopProb + tr.flipProb + tr.dashProb) {
+        pet.state = 'dash';
+        pet.dur = rand(0.9, 1.5);
+        pet.timer = pet.dur;
+        setVisualClass(pet);
+      } else if (r < tr.hopProb + tr.flipProb + tr.dashProb + tr.idleProb) {
+        pet.state = 'idle';
+        pet.dur = rand(1.4, 2.8);
+        pet.timer = pet.dur;
+        if (Math.random() < 0.65) showEmote(pet, pick(tr.emotes));
+        setVisualClass(pet);
+      } else {
+        pet.state = 'walk';
+        pet.dur = rand(2.2, 4.6);
+        pet.timer = pet.dur;
+        if (Math.random() < 0.3) pet.dir *= -1;
+        setVisualClass(pet);
+      }
+    }
+
+    function advanceAlongEdge(pet, dist) {
+      pet.t += dist;
+      const len = edgeLength(pet.edge);
+      if (pet.t > len) {
+        const overflow = pet.t - len;
+        pet.edge = (pet.edge + 1) % 4;
+        pet.t = Math.min(overflow, edgeLength(pet.edge));
+      } else if (pet.t < 0) {
+        const underflow = -pet.t;
+        pet.edge = (pet.edge + 3) % 4;
+        pet.t = Math.max(0, edgeLength(pet.edge) - underflow);
+      }
+    }
+
+    function updatePet(pet, dt, nowSec) {
+      if (pet.greetCooldown > 0) pet.greetCooldown -= dt;
+      if (pet.squashTimer > 0) pet.squashTimer = Math.max(0, pet.squashTimer - dt);
+
+      pet.timer -= dt;
+      pet.jumpH = 0;
+      pet.flipAngle = 0;
+
+      if (pet.state === 'walk') {
+        advanceAlongEdge(pet, pet.dir * pet.trait.speed * dt);
+        if (pet.timer <= 0) chooseNextBehavior(pet);
+      } else if (pet.state === 'dash') {
+        advanceAlongEdge(pet, pet.dir * pet.trait.speed * 2.15 * dt);
+        if (pet.timer <= 0) {
+          pet.state = 'walk';
+          pet.timer = rand(1.8, 3.6);
+          setVisualClass(pet);
+        }
+      } else if (pet.state === 'hop' || pet.state === 'flip') {
+        const progress = Math.min(1, Math.max(0, 1 - pet.timer / pet.dur));
+        pet.jumpH = 4 * pet.jumpPeak * progress * (1 - progress);
+        advanceAlongEdge(pet, pet.dir * pet.trait.speed * 1.15 * dt);
+        if (pet.state === 'flip') {
+          pet.flipAngle = progress * 360 * pet.dir;
+        }
+        if (pet.timer <= 0) {
+          pet.jumpH = 0;
+          pet.flipAngle = 0;
+          pet.squashTimer = 0.22;
+          pet.state = 'walk';
+          pet.timer = rand(1.6, 3.8);
+          setVisualClass(pet);
+        }
+      } else if (pet.state === 'celebrate') {
+        const progress = Math.min(1, Math.max(0, 1 - pet.timer / pet.dur));
+        pet.jumpH = 4 * 46 * progress * (1 - progress);
+        if (pet.timer <= 0) {
+          pet.squashTimer = 0.18;
+          if (pet.celebrateLeft > 1) {
+            pet.celebrateLeft--;
+            pet.dur = 0.42;
+            pet.timer = pet.dur;
+          } else {
+            pet.celebrateLeft = 0;
+            pet.state = 'walk';
+            pet.timer = rand(1.6, 3.2);
+            setVisualClass(pet);
+          }
+        }
+      } else if (pet.state === 'idle') {
+        if (pet.timer <= 0) {
+          if (Math.random() < 0.45) pet.dir *= -1;
+          pet.state = 'walk';
+          pet.timer = rand(2.0, 4.2);
+          setVisualClass(pet);
+        }
+      }
+
+      // 最短角度差平滑轉角
+      const targetRot = -pet.edge * 90;
+      let delta = ((targetRot - pet.visualRot + 540) % 360) - 180;
+      if (Math.abs(delta) < 0.4) pet.visualRot = targetRot;
+      else pet.visualRot += delta * Math.min(1, dt * 14);
+
+      // 計算螢幕座標 (x, y) 與內縮跳躍向量
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const maxX = Math.max(0, W - currentSize);
+      const maxY = Math.max(0, H - currentSize);
+      const tClamped = Math.min(edgeLength(pet.edge), Math.max(0, pet.t));
+      let x = 0;
+      let y = 0;
+
+      if (pet.edge === 0) {
+        x = tClamped;
+        y = maxY - pet.jumpH;
+      } else if (pet.edge === 1) {
+        x = maxX - pet.jumpH;
+        y = maxY - tClamped;
+      } else if (pet.edge === 2) {
+        x = maxX - tClamped;
+        y = pet.jumpH;
+      } else {
+        x = pet.jumpH;
+        y = tClamped;
+      }
+
+      // 彈性伸縮（起跳拉長、落地壓扁、待機呼吸、衝刺微傾）
+      let sx = 1;
+      let sy = 1;
+      let skew = 0;
+      if (pet.jumpH > 4) {
+        sx = 0.9;
+        sy = 1.12;
+      } else if (pet.squashTimer > 0) {
+        const p = pet.squashTimer / 0.22;
+        sx = 1 + 0.22 * p;
+        sy = 1 - 0.22 * p;
+      } else if (pet.state === 'idle') {
+        const breath = Math.sin(nowSec * 3.2) * 0.04;
+        sx = 1 + breath;
+        sy = 1 - breath;
+      } else if (pet.state === 'dash') {
+        skew = -8 * pet.dir;
+      }
+
+      pet.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${pet.visualRot.toFixed(1)}deg)`;
+      pet.el.style.setProperty('--pet-inv-rot', `${(-pet.visualRot).toFixed(1)}deg`);
+      pet.inner.style.transform = `scaleX(${pet.dir}) rotate(${pet.flipAngle.toFixed(1)}deg) skewX(${skew}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    }
+
+    function checkGreetings() {
+      for (let i = 0; i < pets.length; i++) {
+        for (let j = i + 1; j < pets.length; j++) {
+          const a = pets[i];
+          const b = pets[j];
+          if (a.edge !== b.edge) continue;
+          if (a.greetCooldown > 0 || b.greetCooldown > 0) continue;
+          if (Math.abs(a.t - b.t) < currentSize * 1.1) {
+            a.greetCooldown = 6;
+            b.greetCooldown = 6;
+            const greet = pick(['♥', 'Hi!', '♪']);
+            showEmote(a, greet);
+            showEmote(b, greet);
+            if (a.t <= b.t) {
+              a.dir = -1;
+              b.dir = 1;
+            } else {
+              a.dir = 1;
+              b.dir = -1;
+            }
+            if (a.state === 'walk' || a.state === 'dash') startHop(a, false);
+            if (b.state === 'walk' || b.state === 'dash') startHop(b, false);
+          }
+        }
+      }
+    }
+
+    function tick(ts) {
+      if (!pets.length || document.hidden || reducedMotion?.matches) {
+        rafId = 0;
+        return;
+      }
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
+      const nowSec = ts / 1000;
+
+      for (const pet of pets) updatePet(pet, dt, nowSec);
+      if (pets.length > 1) checkGreetings();
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startLoop() {
+      if (!rafId && pets.length && !document.hidden && !reducedMotion?.matches) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function stopLoop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    function sync(mode, scope, inDisplay) {
+      const enabled = mode !== 'off' && (scope === 'all' || inDisplay) && !reducedMotion?.matches;
+      const roster = enabled ? (ROSTER_BY_MODE[mode] || ROSTER_BY_MODE.duo) : [];
+      const key = roster.join(',');
+
+      layer.hidden = !roster.length;
+
+      if (key === activeKey) {
+        if (roster.length) startLoop();
+        else stopLoop();
+        return;
+      }
+
+      activeKey = key;
+      stopLoop();
+      layer.textContent = '';
+      currentSize = computeSize();
+      pets = roster.map((kind, i) => createPet(kind, i, roster.length));
+
+      if (pets.length) {
+        // 先跑一幀定位，避免閃現到 (0,0)
+        for (const pet of pets) updatePet(pet, 0.001, performance.now() / 1000);
+        startLoop();
+      }
+    }
+
+    function onQueueCall(callTs) {
+      if (lastCallTs === -1) {
+        lastCallTs = callTs || 0;
+        return;
+      }
+      if (!callTs || callTs === lastCallTs) return;
+      lastCallTs = callTs;
+      if (!pets.length) return;
+      for (const pet of pets) {
+        pet.state = 'celebrate';
+        pet.celebrateLeft = 2;
+        pet.dur = 0.42;
+        pet.timer = pet.dur;
+        setVisualClass(pet);
+        showEmote(pet, pick(['♪', '!', '✨']));
+      }
+    }
+
+    addEventListener('resize', () => {
+      if (!pets.length) return;
+      currentSize = computeSize();
+      for (const pet of pets) {
+        pet.el.style.width = `${currentSize}px`;
+        pet.el.style.height = `${currentSize}px`;
+        pet.t = Math.min(pet.t, edgeLength(pet.edge));
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    });
+
+    reducedMotion?.addEventListener?.('change', () => {
+      sync(S.petMode, S.petScope, isDisplayView());
+    });
+
+    return { sync, onQueueCall };
+  })();
+
+  $('rooms').addEventListener('input', e => {
+    const input = e.target.closest('[data-f]');
+    const row = e.target.closest('.room-edit');
+    if (!input || !row) return;
+    load();
+    const r = S.rooms.find(room => room.id === Number(row.dataset.id));
+    if (r) r[input.dataset.f] = input.value;
+    save();
+  });
+
+  $('rooms').addEventListener('click', e => {
+    const row = e.target.closest('.room-edit');
+    if (!row) return;
+    const id = Number(row.dataset.id);
+
+    if (e.target.closest('[data-del]')) {
+      load();
+      if (S.rooms.length <= 1) return;
+      S.rooms = S.rooms.filter(r => r.id !== id);
+      S.undo = S.undo.filter(u => u.id !== id);
+      if (S.call?.id === id) S.call = null;
+      save();
+      renderSettings(true);
+      return;
+    }
+
+    if (e.target.closest('[data-reset-room]')) {
+      act(id, 'resetRoom');
+      return;
+    }
+
+    const moveBtn = e.target.closest('[data-move]');
+    if (moveBtn) {
+      load();
+      const delta = Number(moveBtn.dataset.move);
+      const idx = S.rooms.findIndex(r => r.id === id);
+      const targetIdx = idx + delta;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= S.rooms.length) return;
+      [S.rooms[idx], S.rooms[targetIdx]] = [S.rooms[targetIdx], S.rooms[idx]];
+      save();
+      renderSettings(true);
+    }
+  });
+
+  $('add').addEventListener('click', () => {
+    load();
+    if (S.rooms.length >= MAX_ROOMS) return;
+    const nextId = Math.max(0, ...S.rooms.map(r => r.id)) + 1;
+    let labelNum = S.rooms.length + 1;
+    const existingNames = new Set(S.rooms.map(r => r.name));
+    while (existingNames.has(`第${CN_NUMS[labelNum - 1] || labelNum}診間`) && labelNum <= 9) {
+      labelNum++;
+    }
+    S.rooms.push(newRoom(nextId, `第${CN_NUMS[labelNum - 1] || labelNum}診間`));
+    save();
+    renderSettings(true);
+  });
+
+  $('full').addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  });
+
+  document.addEventListener('fullscreenchange', updateFullscreenBtn);
+
+  // 安全快捷鍵：Ctrl/Cmd+Z 復原，Escape 取消歸零確認
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && resetArmTimer) {
+      disarmReset();
+      return;
+    }
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!isDisplayView() && (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      if (S.undo.length) {
+        e.preventDefault();
+        undoLast();
+      }
+    }
+  });
+
+  addEventListener('hashchange', syncViews);
+  addEventListener('storage', e => {
+    if (e.key && e.key !== STORAGE_KEY) return;
+    if (load()) syncViews();
+  });
+
+  // 每秒更新時鐘、檢查叫號提示結束狀態，並補抓 file:// 跨視窗同步
+  setInterval(() => {
+    const changed = load();
+    if (changed) {
+      syncViews();
+      return;
+    }
+    if (isDisplayView()) {
+      updateClock();
+      if (S.call && Date.now() - S.call.t >= HOT_MS) {
+        S.rooms.forEach(r => {
+          const refs = tvCards.get(r.id);
+          if (refs?.el.classList.contains('hot')) updateTvCard(refs, r);
+        });
+      }
+    } else if (S.call && Date.now() - S.call.t >= HOT_MS) {
+      S.rooms.forEach(r => {
+        const refs = deskCards.get(r.id);
+        if (refs?.el.classList.contains('is-hot')) updateDeskCard(refs, r);
+      });
+    }
+  }, 1000);
+
   load();
-  const u = S.undo.pop();
-  if (u) Object.assign(S.rooms.find(r => r.id === u.id), u);
-  S.call = null; save();
-};
-// 歸零無法復原，需在 4 秒內按第二次
-let armed;
-const disarm = () => { clearTimeout(armed); armed = 0; $('reset').textContent = '全部歸零'; };
-$('reset').onclick = () => {
-  if (!armed) { $('reset').textContent = '再按一次確認歸零'; armed = setTimeout(disarm, 4000); return; }
-  disarm(); load();
-  S.rooms = S.rooms.map(r => newRoom(r.id, r.name, r.doctor));
-  S.undo = []; S.call = null; save();
-};
-$('voice').onchange = e => {
-  load(); S.voice = e.target.checked;
-  if (!S.voice) window.speechSynthesis?.cancel();
-  save();
-};
-for (const f of ['clinic', 'notice']) $(f).oninput = e => { load(); S[f] = e.target.value; save(); };
-$('rooms').addEventListener('input', e => {
-  load();
-  const r = S.rooms.find(r => r.id === +e.target.closest('.edit').dataset.id);
-  if (r) r[e.target.dataset.f] = e.target.value;
-  save();
-});
-$('rooms').addEventListener('click', e => {
-  if (!e.target.matches('[data-del]')) return;
-  load();
-  const id = +e.target.closest('.edit').dataset.id;
-  S.rooms = S.rooms.filter(r => r.id !== id);
-  S.undo = S.undo.filter(u => u.id !== id);
-  save(); renderSettings();
-});
-$('add').onclick = () => {
-  load();
-  const id = Math.max(...S.rooms.map(r => r.id)) + 1;
-  S.rooms.push(newRoom(id, `第${'一二三四五六七八九'[S.rooms.length]}診間`));
-  save(); renderSettings();
-};
-$('full').onclick = () => document.documentElement.requestFullscreen?.().catch(() => {});
-addEventListener('hashchange', render);
-addEventListener('storage', () => { load(); render(); });
-setInterval(() => { load(); render(); }, 1000); // 更新時鐘、結束閃爍，並補抓漏掉的同步
-load(); render(); renderSettings();
-}
+  syncViews();
+})();
 </script>
 </body>
 </html>
