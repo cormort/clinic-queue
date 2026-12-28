@@ -2361,10 +2361,8 @@ details.settings[open] summary {
       return { x: 0, y: tClamped, nx: 1, ny: 0 };
     }
 
-    const TEXT_SELECTOR = [
-      '#display :is(h1, h2, #clock, #clock-date, #dnotice, .tv-doc, .tv-status, .tv-num, .tv-late-label, .tv-late-pill)',
-      '#control :is(h1, h2, button, .btn, input, summary, .badge-role, .room-doc, .desk-num, .num-sub, .late-head)'
-    ].join(',');
+    const DISPLAY_TEXT_SELECTOR = '#display :is(h1, h2, #clock, #clock-date, #dnotice, .tv-controls button, .tv-controls .btn, .tv-doc, .tv-status, .tv-num, .tv-late-label, .tv-late-pill)';
+    const CONTROL_TEXT_SELECTOR = '#control :is(h1, h2, button, .btn, input, summary, .badge-role, .room-doc, .desk-num, .num-sub, .late-head)';
     const TEXT_MARGIN = 20; // 提早變淡，衝刺時也來得及
     let textRects = [];
     let textRectsAt = -1;
@@ -2372,9 +2370,12 @@ details.settings[open] summary {
     function refreshTextRects(nowSec) {
       if (nowSec - textRectsAt < 0.4) return;
       textRectsAt = nowSec;
+      const selector = isDisplayView() ? DISPLAY_TEXT_SELECTOR : CONTROL_TEXT_SELECTOR;
       const range = document.createRange();
-      textRects = [...document.querySelectorAll(TEXT_SELECTOR)].map(el => {
-        if (el.tagName === 'INPUT') return el.getBoundingClientRect();
+      textRects = [...document.querySelectorAll(selector)].map(el => {
+        if (el.tagName === 'INPUT' || el.tagName === 'BUTTON' || el.classList.contains('btn')) {
+          return el.getBoundingClientRect();
+        }
         range.selectNodeContents(el);
         return range.getBoundingClientRect();
       }).filter(r => r.width && r.height);
@@ -2384,9 +2385,11 @@ details.settings[open] summary {
       const { x, y, nx, ny } = getEdgeCoords(pet);
       const px = x + nx * pet.jumpH;
       const py = y + ny * pet.jumpH;
+      const mx = ny ? TEXT_MARGIN : 0;
+      const my = nx ? TEXT_MARGIN : 0;
       return textRects.some(r =>
-        px < r.right + TEXT_MARGIN && px + currentSize > r.left - TEXT_MARGIN &&
-        py < r.bottom && py + currentSize > r.top);
+        px < r.right + mx && px + currentSize > r.left - mx &&
+        py < r.bottom + my && py + currentSize > r.top - my);
     }
 
     // 舉牌連同牌子的範圍都不能碰到文字
@@ -2921,12 +2924,15 @@ details.settings[open] summary {
     }
 
     addEventListener('resize', () => {
+      textRectsAt = -1;
       if (!pets.length) return;
       currentSize = computeSize();
       for (const pet of pets) {
+        const len = edgeLength(pet.edge);
         pet.el.style.width = `${currentSize}px`;
         pet.el.style.height = `${currentSize}px`;
-        pet.t = Math.min(pet.t, edgeLength(pet.edge));
+        pet.t = Math.min(pet.t, len);
+        if (pet.state === 'fetch') pet.targetT = Math.min(pet.targetT, len);
       }
     });
 
