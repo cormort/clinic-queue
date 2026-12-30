@@ -12,41 +12,41 @@
   --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", system-ui, -apple-system, sans-serif;
 
   /* Surfaces & ink */
-  --bg: light-dark(#eef3f5, #07161b);
-  --surface: light-dark(#ffffff, #0e2229);
-  --surface-alt: light-dark(#f5f8fa, #142d36);
-  --surface-hover: light-dark(#eaf1f4, #1a3843);
-  --ink: light-dark(#0c2128, #ecf5f7);
-  --soft: light-dark(#4c646c, #9cb8c0);
-  --muted: light-dark(#5f767e, #8daab3);
-  --line: light-dark(#d4e1e5, #1f3d47);
-  --line-strong: light-dark(#b4c8cf, #2f5460);
+  --bg: #eef3f5;
+  --surface: #ffffff;
+  --surface-alt: #f5f8fa;
+  --surface-hover: #eaf1f4;
+  --ink: #0c2128;
+  --soft: #4c646c;
+  --muted: #5f767e;
+  --line: #d4e1e5;
+  --line-strong: #b4c8cf;
 
   /* Brand & semantic */
   --teal: #0b5c6b;
   --teal-dark: #074450;
-  --teal-soft: light-dark(#e2f2f5, #113a45);
-  --teal-ink: light-dark(#094c59, #7be0ef);
-  --header-bg: light-dark(#094b58, #062b33);
+  --teal-soft: #e2f2f5;
+  --teal-ink: #094c59;
+  --header-bg: #094b58;
   --header-ink: #ffffff;
 
   /* Calling highlight */
-  --hot-bg: light-dark(#ffe066, #f5c842);
-  --hot-surface: light-dark(#fff3bd, #4a3a08);
+  --hot-bg: #ffe066;
+  --hot-surface: #fff3bd;
   --hot-ink: #171200;
   --hot-accent: #a65d00;
   --hot-ring: rgba(235, 168, 0, 0.45);
 
   /* Warning & status */
-  --warn: light-dark(#c02d25, #ff8b82);
-  --warn-bg: light-dark(#fdeceb, #3f1817);
-  --warn-line: light-dark(#f2b8b5, #7d312d);
-  --ok: light-dark(#157347, #5cd69a);
-  --ok-bg: light-dark(#e6f6ee, #113324);
+  --warn: #c02d25;
+  --warn-bg: #fdeceb;
+  --warn-line: #f2b8b5;
+  --ok: #157347;
+  --ok-bg: #e6f6ee;
 
   /* Elevation & shape */
-  --shadow-sm: light-dark(0 1px 2px rgba(9, 43, 52, 0.06), 0 1px 3px rgba(0, 0, 0, 0.35));
-  --shadow-md: light-dark(0 6px 18px rgba(9, 43, 52, 0.08), 0 8px 24px rgba(0, 0, 0, 0.45));
+  --shadow-sm: 0 1px 2px rgba(9, 43, 52, 0.06);
+  --shadow-md: 0 6px 18px rgba(9, 43, 52, 0.08);
   --shadow-hot: 0 0 0 3px var(--hot-accent), 0 12px 30px rgba(166, 93, 0, 0.25);
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -54,8 +54,57 @@
   --focus: #e0762b;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #07161b;
+    --surface: #0e2229;
+    --surface-alt: #142d36;
+    --surface-hover: #1a3843;
+    --ink: #ecf5f7;
+    --soft: #9cb8c0;
+    --muted: #8daab3;
+    --line: #1f3d47;
+    --line-strong: #2f5460;
+    --teal-soft: #113a45;
+    --teal-ink: #7be0ef;
+    --header-bg: #062b33;
+    --hot-bg: #f5c842;
+    --hot-surface: #4a3a08;
+    --warn: #ff8b82;
+    --warn-bg: #3f1817;
+    --warn-line: #7d312d;
+    --ok: #5cd69a;
+    --ok-bg: #113324;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+}
+
 :root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #07161b;
+  --surface: #0e2229;
+  --surface-alt: #142d36;
+  --surface-hover: #1a3843;
+  --ink: #ecf5f7;
+  --soft: #9cb8c0;
+  --muted: #8daab3;
+  --line: #1f3d47;
+  --line-strong: #2f5460;
+  --teal-soft: #113a45;
+  --teal-ink: #7be0ef;
+  --header-bg: #062b33;
+  --hot-bg: #f5c842;
+  --hot-surface: #4a3a08;
+  --warn: #ff8b82;
+  --warn-bg: #3f1817;
+  --warn-line: #7d312d;
+  --ok: #5cd69a;
+  --ok-bg: #113324;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
@@ -738,7 +787,7 @@ details.settings[open] summary {
   border-radius: clamp(14px, 2vmin, 24px);
   box-shadow: var(--shadow-md);
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
   transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
@@ -835,21 +884,23 @@ details.settings[open] summary {
 }
 
 .tv-main {
+  container-type: size;
   display: grid;
   place-items: center;
   padding: 2cqh 3cqw;
+  overflow: hidden;
 }
 
 .tv-num {
   font-weight: 900;
   line-height: 0.95;
-  font-size: min(46cqw, 56cqh);
+  font-size: min(46cqw, 84cqh);
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
 .tv-num.idle {
-  font-size: min(10cqw, 18cqh);
+  font-size: min(12cqw, 28cqh);
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--muted);
@@ -864,6 +915,8 @@ details.settings[open] summary {
   border-top: 1px solid var(--line);
   background: var(--surface-alt);
   min-height: clamp(40px, 12cqh, 76px);
+  max-height: 36cqh;
+  overflow-y: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1282,7 +1335,8 @@ details.settings[open] summary {
     now: 0,
     late: [],
     paused: false,
-    isLateCall: false
+    isLateCall: false,
+    calledAt: 0
   });
 
   const defaultState = () => ({
@@ -1295,7 +1349,7 @@ details.settings[open] summary {
     theme: 'auto',      // 'auto' | 'light' | 'dark'
     petMode: 'duo',     // 'duo' | 'trio' | 'cat' | 'pill' | 'off'
     petScope: 'display', // 'all' | 'display'
-    call: null,         // { id, t }
+    call: null,         // { id, t } 最新一次叫號事件（供小夥伴反應）
     undo: [],
     rooms: [
       newRoom(1, '第一診間', '王醫師'),
@@ -1308,20 +1362,41 @@ details.settings[open] summary {
     return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
   }
 
+  function normalizeLate(rawLate, currentNow) {
+    const lateRaw = Array.isArray(rawLate) ? rawLate : [];
+    return [...new Set(lateRaw.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= MAX_NUM && n !== currentNow))];
+  }
+
   function normalizeRoom(raw, fallbackId) {
     if (!raw || typeof raw !== 'object') return newRoom(fallbackId, `第${CN_NUMS[fallbackId - 1] || fallbackId}診間`);
     const id = clampInt(raw.id, 1, 100000, fallbackId);
     const seq = clampInt(raw.seq, 0, MAX_NUM, 0);
     const now = clampInt(raw.now, 0, MAX_NUM, 0);
-    const lateRaw = Array.isArray(raw.late) ? raw.late : [];
-    const late = [...new Set(lateRaw.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= MAX_NUM && n !== now))];
+    const paused = Boolean(raw.paused);
+    const calledAt = !paused && Number.isFinite(Number(raw.calledAt)) && Number(raw.calledAt) > 0
+      ? Number(raw.calledAt)
+      : 0;
     return {
       id,
       name: typeof raw.name === 'string' ? raw.name.slice(0, 12) : `第${id}診間`,
       doctor: typeof raw.doctor === 'string' ? raw.doctor.slice(0, 12) : '',
       seq,
       now,
-      late,
+      late: normalizeLate(raw.late, now),
+      paused,
+      isLateCall: Boolean(raw.isLateCall) && now > 0,
+      calledAt
+    };
+  }
+
+  function normalizeUndoEntry(raw) {
+    const seq = clampInt(raw.seq, 0, MAX_NUM, 0);
+    const now = clampInt(raw.now, 0, MAX_NUM, 0);
+    return {
+      id: Number(raw.id),
+      seq,
+      now,
+      late: normalizeLate(raw.late, now),
       paused: Boolean(raw.paused),
       isLateCall: Boolean(raw.isLateCall) && now > 0
     };
@@ -1354,7 +1429,20 @@ details.settings[open] summary {
       ? { id: Number(raw.call.id), t: Number(raw.call.t) }
       : null;
 
-    const undo = Array.isArray(raw.undo) ? raw.undo.slice(-MAX_UNDO).filter(u => u && typeof u === 'object' && usedIds.has(u.id)) : [];
+    // 向下相容舊資料：若尚未有每診間 calledAt，從 call 補上
+    if (call) {
+      const calledRoom = rooms.find(r => r.id === call.id);
+      if (calledRoom && !calledRoom.calledAt && !calledRoom.paused) {
+        calledRoom.calledAt = call.t;
+      }
+    }
+
+    const undo = Array.isArray(raw.undo)
+      ? raw.undo
+          .slice(-MAX_UNDO)
+          .filter(u => u && typeof u === 'object' && usedIds.has(Number(u.id)))
+          .map(normalizeUndoEntry)
+      : [];
 
     return {
       clinic: typeof raw.clinic === 'string' ? raw.clinic.slice(0, 30) : base.clinic,
@@ -1403,9 +1491,9 @@ details.settings[open] summary {
   function save(notify = true) {
     S.voice = S.soundMode === 'voice';
     const json = JSON.stringify(S);
-    lastSavedJson = json;
     try {
       localStorage.setItem(STORAGE_KEY, json);
+      lastSavedJson = json;
       if (notify && channel) channel.postMessage({ t: Date.now() });
     } catch {
       showMsg('瀏覽器無法儲存資料（可能為私密瀏覽限制），另一個視窗將無法同步。');
@@ -1420,10 +1508,12 @@ details.settings[open] summary {
     const el = $('msg');
     el.textContent = text;
     el.className = isInfo ? 'info' : '';
+    EdgePetEngine.invalidateLayout();
     if (text && autoClearMs > 0) {
       msgTimer = setTimeout(() => {
         el.textContent = '';
         el.className = '';
+        EdgePetEngine.invalidateLayout();
       }, autoClearMs);
     }
   }
@@ -1570,8 +1660,11 @@ details.settings[open] summary {
     if (kind === 'togglePause') {
       pushUndo(r);
       r.paused = !r.paused;
-      if (S.call?.id === r.id && r.paused) S.call = null;
-      if (r.paused) stopSpeech(r.id);
+      if (r.paused) {
+        r.calledAt = 0;
+        if (S.call?.id === r.id) S.call = null;
+        stopSpeech(r.id);
+      }
       save();
       return;
     }
@@ -1590,7 +1683,9 @@ details.settings[open] summary {
       r.seq = 0;
       r.now = 0;
       r.late = [];
+      r.paused = false;
       r.isLateCall = false;
+      r.calledAt = 0;
       if (S.call?.id === r.id) S.call = null;
       stopSpeech(r.id);
       save();
@@ -1600,8 +1695,11 @@ details.settings[open] summary {
 
     if (kind === 'again') {
       if (!r.now) return;
+      if (r.paused) pushUndo(r);
       r.paused = false;
-      S.call = { id: r.id, t: Date.now() };
+      const nowTs = Date.now();
+      r.calledAt = nowTs;
+      S.call = { id: r.id, t: nowTs };
       save();
       speakQueue(r.id, r.name, r.now, r.isLateCall);
       announceSR(`${r.name} 重叫 ${r.now} 號`);
@@ -1653,7 +1751,9 @@ details.settings[open] summary {
       return;
     }
 
-    S.call = { id: r.id, t: Date.now() };
+    const nowTs = Date.now();
+    r.calledAt = nowTs;
+    S.call = { id: r.id, t: nowTs };
     save();
     speakQueue(r.id, r.name, r.now, r.isLateCall);
     announceSR(`${r.name} ${r.isLateCall ? '補叫過號' : '叫號'} ${r.now} 號`);
@@ -1661,23 +1761,25 @@ details.settings[open] summary {
 
   function undoLast() {
     load();
+    const hadUndo = S.undo.length > 0;
     while (S.undo.length) {
       const snap = S.undo.pop();
       const target = S.rooms.find(r => r.id === snap.id);
       if (target) {
-        target.seq = snap.seq;
-        target.now = snap.now;
-        target.late = Array.isArray(snap.late) ? [...snap.late] : [];
+        target.seq = clampInt(snap.seq, 0, MAX_NUM, 0);
+        target.now = clampInt(snap.now, 0, MAX_NUM, 0);
+        target.late = normalizeLate(snap.late, target.now);
         target.paused = Boolean(snap.paused);
-        target.isLateCall = Boolean(snap.isLateCall);
-        S.call = null;
+        target.isLateCall = Boolean(snap.isLateCall) && target.now > 0;
+        target.calledAt = 0;
+        if (S.call?.id === target.id) S.call = null;
         stopSpeech(target.id);
         save();
         showMsg(`已復原「${target.name || '診間'}」的上一步操作。`, true, 2500);
         return;
       }
     }
-    save();
+    if (hadUndo) save();
   }
 
   /* ==================== THEME ==================== */
@@ -1700,10 +1802,9 @@ details.settings[open] summary {
   /* ==================== RENDERING (KEYED / IN-PLACE) ==================== */
   const deskCards = new Map();
   const tvCards = new Map();
-  const lastRoomNum = new Map();
 
-  function isHot(roomId) {
-    return Boolean(S.call && S.call.id === roomId && Date.now() - S.call.t < HOT_MS);
+  function isHot(r) {
+    return Boolean(!r.paused && r.calledAt && Date.now() - r.calledAt < HOT_MS);
   }
 
   function createDeskCard(r) {
@@ -1772,12 +1873,14 @@ details.settings[open] summary {
       lateCount: card.querySelector('.late-count'),
       lateList: card.querySelector('.late-list'),
       lastLateKey: null,
-      lastPaused: null
+      lastPaused: null,
+      lastNow: null,
+      lastCalledAt: 0
     };
   }
 
   function updateDeskCard(refs, r) {
-    const hot = isHot(r.id);
+    const hot = isHot(r);
     const displayName = r.name.trim() || '未命名診間';
 
     refs.el.classList.toggle('is-hot', hot);
@@ -1804,16 +1907,18 @@ details.settings[open] summary {
     }
 
     const numText = r.now ? String(r.now) : '–';
-    const prevKey = lastRoomNum.get(r.id);
-    const currKey = `${r.now}:${S.call?.id === r.id ? S.call.t : 0}`;
+    const shouldPop = refs.lastNow !== null && r.now > 0 && (
+      r.now !== refs.lastNow || (r.calledAt > 0 && r.calledAt !== refs.lastCalledAt)
+    );
     if (refs.num.textContent !== numText) refs.num.textContent = numText;
     refs.num.classList.toggle('is-idle', !r.now);
-    if (prevKey !== undefined && prevKey !== currKey && r.now) {
+    if (shouldPop) {
       refs.num.classList.remove('pop');
       void refs.num.offsetWidth;
       refs.num.classList.add('pop');
     }
-    lastRoomNum.set(r.id, currKey);
+    refs.lastNow = r.now;
+    refs.lastCalledAt = r.calledAt;
 
     let subText = '';
     if (r.paused) subText = '目前暫停看診';
@@ -1883,7 +1988,6 @@ details.settings[open] summary {
       if (!activeIds.has(id)) {
         refs.el.remove();
         deskCards.delete(id);
-        lastRoomNum.delete(id);
       }
     }
 
@@ -1939,7 +2043,7 @@ details.settings[open] summary {
   }
 
   function updateTvCard(refs, r) {
-    const hot = isHot(r.id);
+    const hot = isHot(r);
     const displayName = r.name.trim() || '診間';
 
     refs.el.classList.toggle('hot', hot);
@@ -2242,6 +2346,9 @@ details.settings[open] summary {
   $('open-tv').addEventListener('click', () => {
     const url = location.href.split('#')[0] + '#display';
     if (tvWindow && !tvWindow.closed) {
+      try {
+        if (tvWindow.location.hash !== '#display') tvWindow.location.hash = '#display';
+      } catch {}
       tvWindow.focus();
       return;
     }
@@ -2252,12 +2359,19 @@ details.settings[open] summary {
   });
 
   for (const field of ['clinic', 'notice']) {
-    $(field).addEventListener('input', e => {
+    const maxLen = field === 'clinic' ? 30 : 80;
+    const commitField = el => {
       load();
-      S[field] = e.target.value;
+      S[field] = el.value.slice(0, maxLen);
       updateCharCounts();
       save();
+    };
+    $(field).addEventListener('input', e => {
+      updateCharCounts();
+      if (e.isComposing) return;
+      commitField(e.target);
     });
+    $(field).addEventListener('compositionend', e => commitField(e.target));
   }
 
   $('voice-repeat').addEventListener('change', e => {
@@ -2361,19 +2475,31 @@ details.settings[open] summary {
       return { x: 0, y: tClamped, nx: 1, ny: 0 };
     }
 
-    const DISPLAY_TEXT_SELECTOR = '#display :is(h1, h2, #clock, #clock-date, #dnotice, .tv-controls button, .tv-controls .btn, .tv-doc, .tv-status, .tv-num, .tv-late-label, .tv-late-pill)';
-    const CONTROL_TEXT_SELECTOR = '#control :is(h1, h2, button, .btn, input, summary, .badge-role, .room-doc, .desk-num, .num-sub, .late-head)';
+    const DISPLAY_TEXT_SELECTOR = '#display :is(h1, h2, #clock, #clock-date, #dnotice, #dnotice-wrap .icon, .tv-controls button, .tv-controls .btn, .tv-doc, .tv-status, .tv-num, .tv-late-label, .tv-late-pill, .tv-late-none)';
+    const CONTROL_TEXT_SELECTOR = '#control :is(h1, h2, button, .btn, input, select, summary, .field-label, #msg, .badge-role, .room-doc, .desk-num, .num-sub, .late-head)';
     const TEXT_MARGIN = 20; // 提早變淡，衝刺時也來得及
     let textRects = [];
     let textRectsAt = -1;
+    let textRectsDirty = true;
 
-    function refreshTextRects(nowSec) {
-      if (nowSec - textRectsAt < 0.4) return;
+    function markTextRectsDirty() {
+      textRectsDirty = true;
+    }
+
+    function refreshTextRects(nowSec, force = false) {
+      if (!force && (!textRectsDirty || nowSec - textRectsAt < 0.15)) return;
+      textRectsDirty = false;
       textRectsAt = nowSec;
       const selector = isDisplayView() ? DISPLAY_TEXT_SELECTOR : CONTROL_TEXT_SELECTOR;
       const range = document.createRange();
       textRects = [...document.querySelectorAll(selector)].map(el => {
-        if (el.tagName === 'INPUT' || el.tagName === 'BUTTON' || el.classList.contains('btn')) {
+        if (
+          el.tagName === 'INPUT' ||
+          el.tagName === 'SELECT' ||
+          el.tagName === 'BUTTON' ||
+          el.classList.contains('btn') ||
+          el.classList.contains('icon')
+        ) {
           return el.getBoundingClientRect();
         }
         range.selectNodeContents(el);
@@ -2415,7 +2541,7 @@ details.settings[open] summary {
       const home = pet.t;
       const len = edgeLength(pet.edge);
       let spot = null;
-      for (let d = 0; d <= 1000 && spot === null; d += 20) {
+      for (let d = 0; d <= len && spot === null; d += 20) {
         for (const t of [home + d, home - d]) {
           if (t < 0 || t > len) continue;
           pet.t = t;
@@ -2427,6 +2553,11 @@ details.settings[open] summary {
       }
       pet.t = home;
       return spot;
+    }
+
+    function clearParticles() {
+      for (const p of layer.querySelectorAll('.pet-particle')) p.remove();
+      liveParticles = 0;
     }
 
     function spawnParticle(x, y, dx, dy, opts = {}) {
@@ -2443,10 +2574,15 @@ details.settings[open] summary {
       p.style.setProperty('--y1', `${(y + dy).toFixed(1)}px`);
       p.style.setProperty('--p-dur', `${opts.dur || 0.72}s`);
       liveParticles++;
-      p.addEventListener('animationend', () => {
+      let done = false;
+      const cleanup = () => {
+        if (done) return;
+        done = true;
         p.remove();
         liveParticles = Math.max(0, liveParticles - 1);
-      }, { once: true });
+      };
+      p.addEventListener('animationend', cleanup, { once: true });
+      p.addEventListener('animationcancel', cleanup, { once: true });
       layer.appendChild(p);
     }
 
@@ -2720,7 +2856,7 @@ details.settings[open] summary {
 
       // 最短角度差平滑轉角
       const targetRot = -pet.edge * 90;
-      let delta = ((targetRot - pet.visualRot + 540) % 360) - 180;
+      let delta = ((((targetRot - pet.visualRot) % 360) + 540) % 360) - 180;
       if (Math.abs(delta) < 0.4) pet.visualRot = targetRot;
       else pet.visualRot += delta * Math.min(1, dt * 14);
 
@@ -2843,6 +2979,7 @@ details.settings[open] summary {
     }
 
     function sync(mode, scope, inDisplay) {
+      markTextRectsDirty();
       const enabled = mode !== 'off' && (scope === 'all' || inDisplay) && !reducedMotion?.matches;
       const roster = enabled ? (ROSTER_BY_MODE[mode] || ROSTER_BY_MODE.duo) : [];
       const key = roster.join(',');
@@ -2863,6 +3000,7 @@ details.settings[open] summary {
       pets = roster.map((kind, i) => createPet(kind, i, roster.length));
 
       if (pets.length) {
+        refreshTextRects(performance.now() / 1000, true);
         for (const pet of pets) updatePet(pet, 0.001, performance.now() / 1000);
         startLoop();
       }
@@ -2875,7 +3013,7 @@ details.settings[open] summary {
       }
       if (!callTs || callTs === lastCallTs) return;
       lastCallTs = callTs;
-      if (!pets.length) return;
+      if (!pets.length || document.hidden) return;
 
       // 全員轉向叫號的診間，由最近的那隻跑到不擋字的位置舉牌；都沒有空位就不舉
       const room = S.rooms.find(r => r.id === S.call?.id);
@@ -2886,8 +3024,7 @@ details.settings[open] summary {
         const { x, y } = getEdgeCoords(pet);
         return Math.hypot(x - cx, y - cy);
       };
-      textRectsAt = -1;
-      refreshTextRects(performance.now() / 1000);
+      refreshTextRects(performance.now() / 1000, true);
       let herald = null;
       if (room?.now) {
         const text = `${room.now} 號請到${room.name.trim() || '診間'}`;
@@ -2899,7 +3036,6 @@ details.settings[open] summary {
           if (spot === null) continue;
           herald = pet;
           pet.state = 'fetch';
-          pet.timer = 3;
           pet.targetT = spot;
           pet.signText = text;
           if (spot !== pet.t) pet.dir = spot > pet.t ? 1 : -1;
@@ -2924,7 +3060,7 @@ details.settings[open] summary {
     }
 
     addEventListener('resize', () => {
-      textRectsAt = -1;
+      markTextRectsDirty();
       if (!pets.length) return;
       currentSize = computeSize();
       for (const pet of pets) {
@@ -2936,34 +3072,79 @@ details.settings[open] summary {
       }
     });
 
+    addEventListener('scroll', markTextRectsDirty, { passive: true });
+    $('board').addEventListener('scroll', markTextRectsDirty, { passive: true });
+    $('settings-panel').addEventListener('toggle', markTextRectsDirty);
+    document.fonts?.ready?.then(markTextRectsDirty);
+
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopLoop();
-      else startLoop();
+      if (document.hidden) {
+        stopLoop();
+        clearParticles();
+      } else {
+        markTextRectsDirty();
+        startLoop();
+      }
     });
 
     reducedMotion?.addEventListener?.('change', () => {
       sync(S.petMode, S.petScope, isDisplayView());
     });
 
-    return { sync, onQueueCall };
+    return { sync, onQueueCall, invalidateLayout: markTextRectsDirty };
   })();
+
+  function commitRoomInput(input) {
+    const row = input.closest('.room-edit');
+    const field = input.dataset.f;
+    if (!row || (field !== 'name' && field !== 'doctor')) return;
+    load();
+    const r = S.rooms.find(room => room.id === Number(row.dataset.id));
+    if (r) r[field] = input.value.slice(0, 12);
+    save();
+  }
 
   $('rooms').addEventListener('input', e => {
     const input = e.target.closest('[data-f]');
-    const row = e.target.closest('.room-edit');
-    if (!input || !row) return;
-    load();
-    const r = S.rooms.find(room => room.id === Number(row.dataset.id));
-    if (r) r[input.dataset.f] = input.value;
-    save();
+    if (!input || e.isComposing) return;
+    commitRoomInput(input);
   });
+
+  $('rooms').addEventListener('compositionend', e => {
+    const input = e.target.closest('[data-f]');
+    if (input) commitRoomInput(input);
+  });
+
+  // 移除診間：需在 4 秒內二次點擊確認，避免誤觸遺失進度與過號清單
+  let delArmTimer = 0;
+  let delArmId = 0;
+  function disarmDelete() {
+    clearTimeout(delArmTimer);
+    delArmTimer = 0;
+    delArmId = 0;
+    for (const btn of $('rooms').querySelectorAll('[data-del].armed')) {
+      btn.classList.remove('armed');
+      btn.textContent = '移除';
+    }
+  }
 
   $('rooms').addEventListener('click', e => {
     const row = e.target.closest('.room-edit');
     if (!row) return;
     const id = Number(row.dataset.id);
 
-    if (e.target.closest('[data-del]')) {
+    const delBtn = e.target.closest('[data-del]');
+    if (delBtn) {
+      if (delBtn.disabled) return;
+      if (delArmId !== id) {
+        disarmDelete();
+        delArmId = id;
+        delBtn.classList.add('armed');
+        delBtn.textContent = '確認移除？';
+        delArmTimer = setTimeout(disarmDelete, 4000);
+        return;
+      }
+      disarmDelete();
       load();
       if (S.rooms.length <= 1) return;
       S.rooms = S.rooms.filter(r => r.id !== id);
@@ -2971,17 +3152,18 @@ details.settings[open] summary {
       if (S.call?.id === id) S.call = null;
       stopSpeech(id);
       save();
-      renderSettings(true);
       return;
     }
 
     if (e.target.closest('[data-reset-room]')) {
+      disarmDelete();
       act(id, 'resetRoom');
       return;
     }
 
     const moveBtn = e.target.closest('[data-move]');
     if (moveBtn) {
+      disarmDelete();
       load();
       const delta = Number(moveBtn.dataset.move);
       const idx = S.rooms.findIndex(r => r.id === id);
@@ -2989,11 +3171,15 @@ details.settings[open] summary {
       if (idx < 0 || targetIdx < 0 || targetIdx >= S.rooms.length) return;
       [S.rooms[idx], S.rooms[targetIdx]] = [S.rooms[targetIdx], S.rooms[idx]];
       save();
-      renderSettings(true);
+      const movedRow = $('rooms').querySelector(`.room-edit[data-id="${id}"]`);
+      const nextFocus = movedRow?.querySelector(`[data-move="${delta}"]:not(:disabled)`)
+        || movedRow?.querySelector(`[data-move="${-delta}"]:not(:disabled)`);
+      nextFocus?.focus();
     }
   });
 
   $('add').addEventListener('click', () => {
+    disarmDelete();
     load();
     if (S.rooms.length >= MAX_ROOMS) return;
     const nextId = Math.max(0, ...S.rooms.map(r => r.id)) + 1;
@@ -3004,7 +3190,6 @@ details.settings[open] summary {
     }
     S.rooms.push(newRoom(nextId, `第${CN_NUMS[labelNum - 1] || labelNum}診間`));
     save();
-    renderSettings(true);
   });
 
   $('full').addEventListener('click', () => {
@@ -3017,10 +3202,11 @@ details.settings[open] summary {
 
   document.addEventListener('fullscreenchange', updateFullscreenBtn);
 
-  // 安全快捷鍵：Ctrl/Cmd+Z 復原，Escape 取消歸零確認
+  // 安全快捷鍵：Ctrl/Cmd+Z 復原，Escape 取消歸零／移除確認
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && resetArmTimer) {
-      disarmReset();
+    if (e.key === 'Escape' && (resetArmTimer || delArmTimer)) {
+      if (resetArmTimer) disarmReset();
+      if (delArmTimer) disarmDelete();
       return;
     }
     const tag = document.activeElement?.tagName;
@@ -3033,7 +3219,10 @@ details.settings[open] summary {
     }
   });
 
-  addEventListener('hashchange', syncViews);
+  addEventListener('hashchange', () => {
+    load();
+    syncViews();
+  });
   addEventListener('storage', e => {
     if (e.key && e.key !== STORAGE_KEY) return;
     if (load()) syncViews();
@@ -3048,16 +3237,14 @@ details.settings[open] summary {
     }
     if (isDisplayView()) {
       updateClock();
-      if (S.call && Date.now() - S.call.t >= HOT_MS) {
-        S.rooms.forEach(r => {
-          const refs = tvCards.get(r.id);
-          if (refs?.el.classList.contains('hot')) updateTvCard(refs, r);
-        });
-      }
-    } else if (S.call && Date.now() - S.call.t >= HOT_MS) {
+      S.rooms.forEach(r => {
+        const refs = tvCards.get(r.id);
+        if (refs?.el.classList.contains('hot') && !isHot(r)) updateTvCard(refs, r);
+      });
+    } else {
       S.rooms.forEach(r => {
         const refs = deskCards.get(r.id);
-        if (refs?.el.classList.contains('is-hot')) updateDeskCard(refs, r);
+        if (refs?.el.classList.contains('is-hot') && !isHot(r)) updateDeskCard(refs, r);
       });
     }
   }, 1000);
